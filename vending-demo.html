@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Amorelot Snack Machine Demo — 2D Interactive Vending</title>
+<title>Amorelot Snack Machine Demo — Adult &amp; Children Mode + Coin Box</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@400;500;600;700;800&family=DM+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -11,9 +11,9 @@
     --brand-dark: #073327;
     --brand-accent: #FF5E2B;
     --gold: #FFB703;
-    --gold-dark: #D98200;
+    --gold-light: #FFE28A;
+    --gold-dark: #B57300;
     --bg-page: #F2F5F3;
-    --panel-dark: #10201B;
     --lcd-bg: #081C15;
     --lcd-glow: #38F29A;
     --text-dark: #1C2220;
@@ -27,43 +27,43 @@
     background: var(--bg-page);
     color: var(--text-dark);
     min-height: 100vh;
-    padding-bottom: 48px;
+    padding-bottom: 52px;
   }
 
-  /* ── TOP DEMO BAR ── */
+  /* ── TOPBAR ── */
   .topbar {
     background: #FFFFFF;
     border-bottom: 1px solid #DCE4E0;
-    padding: 12px 20px;
+    padding: 11px 18px;
     position: sticky;
     top: 0;
-    z-index: 50;
+    z-index: 60;
   }
   .topbar-inner {
-    max-width: 1180px;
+    max-width: 1220px;
     margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
   }
   .brand-left {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
   }
   .brand-title {
     font-family: 'Playfair Display', serif;
     font-weight: 900;
-    font-size: 1.35rem;
+    font-size: 1.3rem;
     color: var(--brand-primary);
   }
   .demo-pill {
     background: #FFF0EB;
     color: var(--brand-accent);
     border: 1px solid #FFC9B8;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 800;
     padding: 3px 9px;
     border-radius: 999px;
@@ -80,10 +80,10 @@
     background: #F4F7F5;
     border: 1px solid #D5E0DA;
     color: var(--text-dark);
-    padding: 7px 13px;
+    padding: 6px 12px;
     border-radius: 999px;
     font-family: 'Outfit', sans-serif;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 700;
     cursor: pointer;
     text-decoration: none;
@@ -98,18 +98,21 @@
     border-color: #A3D9BE;
     color: var(--brand-primary);
   }
+  .btn-pill.locked {
+    opacity: 0.55;
+  }
 
-  /* ── PARENT ALLOWANCE BANNER ── */
-  .allowance-strip {
-    max-width: 1180px;
-    margin: 16px auto 0;
+  /* ── MODE SWITCHER & PARENT BAR ── */
+  .mode-banner-wrap {
+    max-width: 1220px;
+    margin: 14px auto 0;
     padding: 0 16px;
   }
-  .allowance-card {
-    background: linear-gradient(135deg, #0C513F 0%, #093B2E 100%);
+  .mode-banner {
+    background: linear-gradient(135deg, #0C513F 0%, #083328 100%);
     color: #FFFFFF;
     border-radius: 16px;
-    padding: 14px 18px;
+    padding: 13px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -117,55 +120,79 @@
     flex-wrap: wrap;
     box-shadow: 0 8px 24px rgba(12, 81, 63, 0.14);
   }
-  .allowance-info h2 {
-    font-size: 1rem;
+  .mode-banner.kids-theme {
+    background: linear-gradient(135deg, #4C1D95 0%, #1E3A8A 100%);
+    box-shadow: 0 8px 24px rgba(76, 29, 149, 0.22);
+  }
+  .mode-switch-group {
+    display: flex;
+    background: rgba(0, 0, 0, 0.28);
+    padding: 4px;
+    border-radius: 12px;
+    gap: 4px;
+  }
+  .mode-tab {
+    border: none;
+    background: transparent;
+    color: #D1E7DF;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.84rem;
     font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+  }
+  .mode-tab.active-adult {
+    background: #FFFFFF;
+    color: #0C513F;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  }
+  .mode-tab.active-kids {
+    background: var(--gold);
+    color: #211500;
+    box-shadow: 0 3px 10px rgba(255, 183, 3, 0.35);
+  }
+
+  .budget-row {
     display: flex;
     align-items: center;
-    gap: 8px;
-  }
-  .allowance-info p {
-    font-size: 0.8rem;
-    color: #BFE6D7;
-    margin-top: 3px;
-    line-height: 1.35;
-  }
-  .allowance-controls {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    gap: 7px;
     flex-wrap: wrap;
   }
   .budget-chip {
-    background: rgba(255,255,255,0.12);
+    background: rgba(255, 255, 255, 0.13);
     color: #FFFFFF;
-    border: 1px solid rgba(255,255,255,0.22);
-    padding: 6px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 6px 11px;
     border-radius: 999px;
     font-family: 'Outfit', sans-serif;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.15s;
   }
-  .budget-chip:hover { background: rgba(255,255,255,0.22); }
+  .budget-chip:hover { background: rgba(255, 255, 255, 0.24); }
   .budget-chip.active {
     background: var(--gold);
     color: #1F1500;
     border-color: #FFD166;
   }
 
-  /* ── MAIN WORKSPACE GRID ── */
+  /* ── MAIN LAYOUT ── */
   .main-grid {
-    max-width: 1180px;
-    margin: 18px auto 0;
+    max-width: 1220px;
+    margin: 16px auto 0;
     padding: 0 16px;
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.75fr);
-    gap: 20px;
+    grid-template-columns: minmax(0, 1.4fr) minmax(300px, 0.72fr);
+    gap: 18px;
     align-items: start;
   }
-  @media (max-width: 960px) {
+  @media (max-width: 980px) {
     .main-grid { grid-template-columns: 1fr; }
   }
 
@@ -174,24 +201,26 @@
     background: linear-gradient(180deg, #12614B 0%, #0A3E30 100%);
     border: 4px solid #06281F;
     border-radius: 28px;
-    padding: 18px 18px 22px;
-    box-shadow:
-      0 22px 45px rgba(7, 41, 31, 0.28),
-      inset 0 2px 0 rgba(255, 255, 255, 0.2);
-    position: relative;
+    padding: 16px 16px 20px;
+    box-shadow: 0 22px 45px rgba(7, 41, 31, 0.26), inset 0 2px 0 rgba(255, 255, 255, 0.2);
+    transition: background 0.3s ease;
+  }
+  .machine-cabinet.kids-cabinet {
+    background: linear-gradient(180deg, #5B21B6 0%, #312E81 100%);
+    border-color: #1E1B4B;
   }
 
   .machine-marquee {
-    background: linear-gradient(90deg, #06231B 0%, #0D4233 50%, #06231B 100%);
-    border: 2px solid #2A7E66;
+    background: rgba(4, 18, 14, 0.78);
+    border: 2px solid rgba(255, 255, 255, 0.18);
     border-radius: 14px;
-    padding: 10px 16px;
+    padding: 10px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     margin-bottom: 14px;
-    box-shadow: inset 0 0 18px rgba(56, 242, 154, 0.12);
+    flex-wrap: wrap;
   }
   .marquee-brand {
     display: flex;
@@ -211,12 +240,12 @@
   .marquee-text {
     color: #FFFFFF;
     font-weight: 800;
-    font-size: 1.05rem;
+    font-size: 1rem;
     letter-spacing: 0.03em;
   }
   .marquee-sub {
     font-size: 0.7rem;
-    color: #8BE6C1;
+    color: #A7F3D0;
     font-weight: 600;
   }
   .coin-wallet-badge {
@@ -230,16 +259,16 @@
     color: #FFE49E;
     font-family: 'DM Mono', monospace;
     font-weight: 700;
-    font-size: 0.92rem;
+    font-size: 0.88rem;
   }
 
   .machine-body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 215px;
+    grid-template-columns: minmax(0, 1fr) 252px;
     gap: 14px;
     align-items: stretch;
   }
-  @media (max-width: 720px) {
+  @media (max-width: 760px) {
     .machine-body { grid-template-columns: 1fr; }
   }
 
@@ -248,25 +277,20 @@
     background: linear-gradient(180deg, #0D201B 0%, #112A23 100%);
     border: 4px solid #051B15;
     border-radius: 18px;
-    padding: 14px 12px 14px;
+    padding: 14px 12px;
     position: relative;
     overflow: hidden;
     box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55);
   }
-  /* Diagonal glass reflection */
+  .kids-cabinet .glass-bay {
+    background: linear-gradient(180deg, #1E1B4B 0%, #172554 100%);
+    border-color: #0F172A;
+  }
   .glass-bay::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      115deg,
-      rgba(255, 255, 255, 0.09) 0%,
-      rgba(255, 255, 255, 0.03) 26%,
-      transparent 27%,
-      transparent 58%,
-      rgba(255, 255, 255, 0.04) 59%,
-      transparent 72%
-    );
+    background: linear-gradient(115deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 26%, transparent 27%, transparent 58%, rgba(255,255,255,0.04) 59%, transparent 72%);
     pointer-events: none;
     z-index: 6;
   }
@@ -282,13 +306,14 @@
     position: relative;
     z-index: 2;
   }
-  .shelf-row:last-child {
-    margin-bottom: 0;
+  .kids-cabinet .shelf-row {
+    border-bottom-color: #3B387A;
   }
+  .shelf-row:last-child { margin-bottom: 0; }
 
   .slot-cell {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1.5px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1.5px solid rgba(255, 255, 255, 0.1);
     border-radius: 12px;
     padding: 8px 5px 6px;
     display: flex;
@@ -300,19 +325,16 @@
     user-select: none;
   }
   .slot-cell:hover {
-    background: rgba(56, 242, 154, 0.1);
-    border-color: rgba(56, 242, 154, 0.45);
+    background: rgba(56, 242, 154, 0.12);
+    border-color: rgba(56, 242, 154, 0.5);
     transform: translateY(-2px);
   }
   .slot-cell.selected {
-    background: rgba(255, 183, 3, 0.18);
+    background: rgba(255, 183, 3, 0.2);
     border-color: var(--gold);
     box-shadow: 0 0 0 2px rgba(255, 183, 3, 0.35), 0 0 16px rgba(255, 183, 3, 0.25);
   }
-  .slot-cell.sold-out {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
+  .slot-cell.sold-out { opacity: 0.45; cursor: not-allowed; }
   .slot-cell.sold-out:hover { transform: none; }
 
   .slot-code {
@@ -322,7 +344,7 @@
     background: #061510;
     color: #9EE9CB;
     font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
+    font-size: 0.64rem;
     font-weight: 700;
     padding: 1px 5px;
     border-radius: 4px;
@@ -334,11 +356,10 @@
     right: 5px;
     font-size: 0.6rem;
     font-weight: 700;
-    color: #8CA69C;
+    color: #A7C4B8;
   }
-
   .snack-stage {
-    height: 76px;
+    height: 74px;
     width: 100%;
     display: flex;
     align-items: center;
@@ -346,57 +367,44 @@
     position: relative;
     margin-top: 12px;
   }
-
-  /* 2D Metal Spiral Coil SVG behind snack */
   .coil-svg {
     position: absolute;
-    width: 58px;
-    height: 58px;
+    width: 56px;
+    height: 56px;
     opacity: 0.55;
     transition: transform 0.65s cubic-bezier(0.35, 0.1, 0.25, 1);
     z-index: 1;
   }
   .slot-cell.spinning .coil-svg {
-    transform: rotate(360deg) scale(1.08);
+    transform: rotate(360deg) scale(1.1);
     opacity: 0.95;
   }
-
   .snack-art {
     position: relative;
     z-index: 2;
-    width: 54px;
-    height: 62px;
+    width: 52px;
+    height: 60px;
     border-radius: 10px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     box-shadow: 0 6px 10px rgba(0, 0, 0, 0.45);
-    transition: transform 0.2s ease;
-    border: 1.5px solid rgba(255,255,255,0.28);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
   }
-  .slot-cell:hover .snack-art {
-    transform: scale(1.06);
-  }
-  .snack-emoji {
-    font-size: 1.85rem;
-    line-height: 1;
-    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.35));
-  }
+  .snack-emoji { font-size: 1.8rem; line-height: 1; }
   .snack-mini-label {
-    font-size: 0.56rem;
+    font-size: 0.54rem;
     font-weight: 800;
     color: #FFFFFF;
     text-transform: uppercase;
-    letter-spacing: 0.03em;
     margin-top: 3px;
     text-shadow: 0 1px 2px rgba(0,0,0,0.7);
-    max-width: 48px;
+    max-width: 46px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-
   .snack-name {
     color: #F2FAF6;
     font-size: 0.72rem;
@@ -409,7 +417,6 @@
     align-items: center;
     justify-content: center;
   }
-
   .price-tag {
     margin-top: 4px;
     background: #071913;
@@ -420,28 +427,27 @@
     align-items: center;
     gap: 5px;
     font-family: 'DM Mono', monospace;
-    font-size: 0.67rem;
+    font-size: 0.66rem;
     font-weight: 700;
   }
   .tag-coins { color: #FFD166; }
-  .tag-inr { color: #8AB5A4; font-weight: 500; }
+  .tag-inr { color: #9CC7B7; font-weight: 500; }
 
   .soldout-ribbon {
     position: absolute;
     inset: auto 6px 34px 6px;
     background: #C81E1E;
     color: #FFFFFF;
-    font-size: 0.65rem;
+    font-size: 0.64rem;
     font-weight: 800;
     text-align: center;
     padding: 3px 0;
     border-radius: 4px;
     transform: rotate(-8deg);
     z-index: 5;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.45);
   }
 
-  /* ── RIGHT HARDWARE CONTROL PANEL ── */
+  /* ── RIGHT HARDWARE PANEL WITH COIN SLOT + REAL COIN BOX ── */
   .control-panel {
     background: #0B251D;
     border: 2px solid #1C4E3F;
@@ -452,82 +458,48 @@
     gap: 10px;
     color: #FFFFFF;
   }
+  .kids-cabinet .control-panel {
+    background: #17153B;
+    border-color: #4338CA;
+  }
 
   .lcd-screen {
     background: var(--lcd-bg);
     border: 2px solid #215745;
     border-radius: 10px;
-    padding: 10px;
-    min-height: 76px;
+    padding: 9px 10px;
+    min-height: 74px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    box-shadow: inset 0 0 14px rgba(56, 242, 154, 0.12);
   }
   .lcd-top {
     font-family: 'DM Mono', monospace;
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     color: #69C99B;
     display: flex;
     justify-content: space-between;
   }
   .lcd-main {
     font-family: 'DM Mono', monospace;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: var(--lcd-glow);
     margin-top: 4px;
     line-height: 1.25;
-    word-break: break-word;
   }
   .lcd-sub {
     font-family: 'DM Mono', monospace;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     color: #FFE082;
-    margin-top: 4px;
+    margin-top: 3px;
   }
 
-  /* Coin Acceptor Unit */
-  .coin-acceptor {
-    background: #071913;
-    border: 1.5px solid #225444;
-    border-radius: 12px;
-    padding: 9px 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .coin-slot-hole {
-    width: 14px;
-    height: 36px;
-    background: #020806;
-    border: 2px solid #497D6C;
-    border-radius: 6px;
-    position: relative;
-    box-shadow: inset 0 0 6px #000;
-    flex-shrink: 0;
-  }
-  .coin-slot-hole::after {
-    content: '';
-    position: absolute;
-    left: 4px;
-    top: 5px;
-    bottom: 5px;
-    width: 2px;
-    background: #FFB703;
-    opacity: 0.65;
-  }
-  .coin-acceptor.inserting .coin-slot-hole {
-    border-color: #FFD166;
-    box-shadow: 0 0 12px rgba(255, 209, 102, 0.75);
-  }
-
-  /* Keypad Grid */
+  /* Keypad */
   .keypad-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
+    gap: 5px;
   }
   .key-btn {
     background: #173B30;
@@ -535,27 +507,166 @@
     border: 1px solid #2C6755;
     border-bottom: 3px solid #091E17;
     border-radius: 8px;
-    padding: 9px 0;
+    padding: 7px 0;
     font-family: 'DM Mono', monospace;
     font-weight: 700;
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     cursor: pointer;
-    transition: transform 0.08s ease, background 0.12s ease;
   }
-  .key-btn:hover { background: #1F4E40; }
   .key-btn:active { transform: translateY(2px); border-bottom-width: 1px; }
-  .key-btn.row-key {
-    background: #1B3644;
-    border-color: #366983;
-    color: #B6E3FA;
+  .key-btn.row-key { background: #1B3644; border-color: #366983; color: #B6E3FA; }
+  .key-btn.clr-key { background: #4B1D1D; border-color: #7D3333; color: #FFD2D2; font-size: 0.7rem; }
+
+  /* ── INTERACTIVE COIN ACCEPTOR SLOT ── */
+  .coin-acceptor {
+    background: linear-gradient(180deg, #102B23 0%, #071813 100%);
+    border: 2px solid #2C6755;
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: all 0.2s ease;
+    position: relative;
   }
-  .key-btn.clr-key {
-    background: #4B1D1D;
-    border-color: #7D3333;
-    color: #FFD2D2;
+  .coin-acceptor.drag-target-active {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, #2B2407 0%, #141002 100%);
+    box-shadow: 0 0 20px rgba(255, 183, 3, 0.55);
+    transform: scale(1.02);
+  }
+  .coin-acceptor.drag-hover {
+    border-color: #38F29A;
+    box-shadow: 0 0 24px rgba(56, 242, 154, 0.75);
+  }
+  .coin-slot-plate {
+    width: 44px;
+    height: 48px;
+    background: linear-gradient(145deg, #52635D, #27332F);
+    border: 2px solid #798D86;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.25), 0 4px 10px rgba(0,0,0,0.45);
+  }
+  .coin-slit {
+    width: 10px;
+    height: 32px;
+    background: #020504;
+    border-radius: 5px;
+    border: 1.5px solid #9EB3AC;
+    position: relative;
+    overflow: hidden;
+  }
+  .coin-acceptor.drag-target-active .coin-slit {
+    border-color: var(--gold);
+    box-shadow: 0 0 10px var(--gold);
+  }
+  .coin-return-btn {
+    margin-top: 5px;
+    background: #33413C;
+    color: #E5EFEA;
+    border: 1px solid #667C74;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .coin-return-btn:hover { background: #485B54; }
+  .coin-return-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── TACTILE DRAGGABLE COIN BOX ── */
+  .coin-box {
+    background: linear-gradient(180deg, #4B2E17 0%, #2D1A0B 100%);
+    border: 2.5px solid #7C512D;
+    border-radius: 14px;
+    padding: 10px;
+    box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+  .coin-box-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
     font-size: 0.72rem;
+    font-weight: 800;
+    color: #FAD89A;
+  }
+  .coin-tray {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.26);
+    border-radius: 10px;
+    padding: 8px;
+  }
+  .physical-coin {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 28%, #FFF3B0 0%, #FFB703 45%, #B86E00 100%);
+    border: 2.5px solid #FFE28A;
+    box-shadow:
+      0 4px 0 #7E4B00,
+      0 6px 10px rgba(0, 0, 0, 0.45),
+      inset 0 0 0 2px rgba(181, 115, 0, 0.45);
+    color: #4A2B00;
+    font-family: 'DM Mono', monospace;
+    font-weight: 800;
+    font-size: 0.72rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    transition: transform 0.12s ease;
+  }
+  .physical-coin:hover { transform: translateY(-2px) scale(1.06); }
+  .physical-coin:active { cursor: grabbing; }
+  .physical-coin.dragging-source { opacity: 0.28; transform: scale(0.9); }
+
+  .coin-drag-ghost {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 28%, #FFF6C4 0%, #FFB703 45%, #B86E00 100%);
+    border: 3px solid #FFF2B2;
+    box-shadow: 0 14px 24px rgba(0, 0, 0, 0.5);
+    color: #4A2B00;
+    font-family: 'DM Mono', monospace;
+    font-weight: 800;
+    font-size: 0.78rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+  .coin-drag-ghost.swallow {
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    transform: translate(-50%, -50%) scaleX(0.15) scaleY(0.95);
+    opacity: 0;
   }
 
+  .action-buttons-row {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
   .btn-dispense {
     width: 100%;
     background: linear-gradient(180deg, #32D583 0%, #12B76A 100%);
@@ -563,42 +674,51 @@
     border: none;
     border-bottom: 4px solid #096C3E;
     border-radius: 12px;
-    padding: 12px 10px;
+    padding: 11px 10px;
     font-family: 'Outfit', sans-serif;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: 800;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    transition: all 0.12s ease;
     box-shadow: 0 6px 16px rgba(18, 183, 106, 0.32);
   }
-  .btn-dispense:hover { filter: brightness(1.06); }
-  .btn-dispense:active { transform: translateY(2px); border-bottom-width: 2px; }
   .btn-dispense:disabled {
     background: #2C4A3F;
     border-bottom-color: #1A2F27;
-    color: #7D9D90;
+    color: #84A699;
     box-shadow: none;
     cursor: not-allowed;
   }
+  .btn-quick-fill {
+    width: 100%;
+    background: rgba(255, 183, 3, 0.16);
+    color: #FFE082;
+    border: 1px dashed rgba(255, 183, 3, 0.55);
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-quick-fill:hover { background: rgba(255, 183, 3, 0.28); }
+  .btn-quick-fill:disabled { opacity: 0.4; cursor: not-allowed; }
 
-  /* ── BOTTOM PUSH PICKUP CHUTE ── */
+  /* ── PICKUP FLAP ── */
   .pickup-chute {
     margin-top: 14px;
     background: #061712;
     border: 3px solid #04100C;
     border-radius: 16px;
-    padding: 12px 16px;
-    min-height: 92px;
+    padding: 12px 14px;
+    min-height: 88px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    position: relative;
-    overflow: hidden;
     box-shadow: inset 0 10px 22px rgba(0, 0, 0, 0.75);
   }
   .pickup-chute.has-items {
@@ -607,16 +727,16 @@
   }
   .chute-flap-label {
     font-family: 'DM Mono', monospace;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 700;
     color: #567B6E;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
   }
   .chute-items {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     flex-wrap: wrap;
     flex: 1;
   }
@@ -625,62 +745,49 @@
     border: 2px solid var(--gold);
     color: #FFFFFF;
     border-radius: 12px;
-    padding: 6px 12px;
+    padding: 6px 11px;
     display: inline-flex;
     align-items: center;
     gap: 8px;
     cursor: pointer;
     animation: dropBounce 0.45s cubic-bezier(0.22, 1.25, 0.36, 1);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-  }
-  .dropped-snack-pill:hover {
-    background: #1E4F3E;
-    transform: scale(1.04);
   }
   @keyframes dropBounce {
     0% { transform: translateY(-48px) scale(0.8); opacity: 0; }
     65% { transform: translateY(6px) scale(1.06); opacity: 1; }
     100% { transform: translateY(0) scale(1); opacity: 1; }
   }
-
   .btn-collect-all {
     background: var(--gold);
     color: #211600;
     border: none;
-    padding: 9px 14px;
+    padding: 9px 13px;
     border-radius: 10px;
     font-family: 'Outfit', sans-serif;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
-    box-shadow: 0 4px 12px rgba(255, 183, 3, 0.3);
   }
-  .btn-collect-all:hover { background: #FFC738; }
 
-  /* ── FLYING ITEM ANIMATION OVERLAY ── */
   .flying-snack {
     position: fixed;
-    z-index: 9999;
+    z-index: 9998;
     pointer-events: none;
-    transition: transform 0.58s cubic-bezier(0.42, 0, 0.65, 1), opacity 0.58s ease;
+    transition: transform 0.56s cubic-bezier(0.42, 0, 0.65, 1), opacity 0.56s ease;
   }
 
-  /* ── RIGHT SIDEBAR: BASKET & DEMO CONTROLS ── */
-  .side-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
+  /* ── RIGHT BASKET & DELIVERY CONTROLS ── */
+  .side-stack { display: flex; flex-direction: column; gap: 14px; }
   .panel-card {
     background: #FFFFFF;
     border: 1px solid #DCE4E0;
     border-radius: 18px;
-    padding: 16px;
+    padding: 15px;
     box-shadow: 0 6px 20px rgba(12, 81, 63, 0.05);
   }
   .panel-title {
-    font-size: 1rem;
+    font-size: 0.98rem;
     font-weight: 800;
     color: var(--text-dark);
     display: flex;
@@ -688,38 +795,32 @@
     justify-content: space-between;
     margin-bottom: 10px;
   }
-
   .tray-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    max-height: 290px;
+    max-height: 250px;
     overflow-y: auto;
   }
   .tray-empty {
     background: #F6F9F7;
     border: 1.5px dashed #CEDAD4;
     border-radius: 12px;
-    padding: 20px 14px;
+    padding: 16px 12px;
     text-align: center;
     color: var(--text-muted);
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     line-height: 1.45;
   }
   .tray-item {
     background: #F7FAF8;
     border: 1px solid #E1EAE5;
     border-radius: 12px;
-    padding: 9px 11px;
+    padding: 8px 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-  }
-  .tray-item-left {
-    display: flex;
-    align-items: center;
-    gap: 9px;
+    gap: 8px;
   }
   .tray-qty-btn {
     width: 24px;
@@ -729,33 +830,38 @@
     background: #FFFFFF;
     font-weight: 800;
     cursor: pointer;
-    color: var(--text-dark);
   }
-  .tray-qty-btn:hover { background: #E9F0EC; }
+  .delivery-mode-box {
+    margin-top: 10px;
+    background: #F5F9F7;
+    border: 1px solid #D9E5DF;
+    border-radius: 12px;
+    padding: 9px 10px;
+    font-size: 0.78rem;
+  }
+  .delivery-opt {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    padding: 4px 0;
+    font-weight: 600;
+  }
 
   .summary-box {
-    margin-top: 12px;
-    padding-top: 12px;
+    margin-top: 10px;
+    padding-top: 10px;
     border-top: 1px solid #E3EBE7;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    font-size: 0.86rem;
+    gap: 5px;
+    font-size: 0.84rem;
   }
-  .summary-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .summary-total {
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: var(--brand-primary);
-    margin-top: 4px;
-  }
+  .summary-row { display: flex; justify-content: space-between; align-items: center; }
+  .summary-total { font-size: 1.04rem; font-weight: 800; color: var(--brand-primary); margin-top: 4px; }
 
   .btn-checkout {
-    margin-top: 12px;
+    margin-top: 11px;
     width: 100%;
     background: var(--brand-accent);
     color: #FFFFFF;
@@ -763,39 +869,27 @@
     border-radius: 12px;
     padding: 12px;
     font-family: 'Outfit', sans-serif;
-    font-size: 0.94rem;
+    font-size: 0.92rem;
     font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 6px 16px rgba(255, 94, 43, 0.25);
   }
-  .btn-checkout:hover { background: #E44C1B; }
-  .btn-checkout:disabled {
-    background: #CBD5D0;
-    box-shadow: none;
-    cursor: not-allowed;
-  }
+  .btn-checkout:disabled { background: #CBD5D0; cursor: not-allowed; }
 
-  .sim-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 8px;
-  }
+  .sim-grid { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
   .sim-btn {
     background: #F4F7F5;
     border: 1px solid #D4DFD9;
     border-radius: 10px;
-    padding: 8px 11px;
+    padding: 8px 10px;
     text-align: left;
     font-family: 'Outfit', sans-serif;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 700;
-    color: var(--text-dark);
     cursor: pointer;
   }
   .sim-btn:hover { background: #E8F0EC; }
 
-  /* ── CHECKOUT MODAL ── */
+  /* ── MODALS ── */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -805,17 +899,30 @@
     align-items: center;
     justify-content: center;
     padding: 16px;
-    z-index: 200;
+    z-index: 250;
   }
   .modal-backdrop.open { display: flex; }
   .modal-card {
     background: #FFFFFF;
     border-radius: 20px;
-    max-width: 440px;
+    max-width: 420px;
     width: 100%;
     padding: 22px;
     box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
   }
+  .pin-input {
+    width: 100%;
+    padding: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 1.4rem;
+    text-align: center;
+    letter-spacing: 0.45em;
+    border: 2px solid #C5D6CE;
+    border-radius: 12px;
+    margin: 10px 0;
+    outline: none;
+  }
+  .pin-input:focus { border-color: var(--brand-primary); }
 </style>
 </head>
 <body>
@@ -823,79 +930,83 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand-left">
-      <span style="font-size:1.55rem;">🎰</span>
+      <span style="font-size:1.5rem;">🎰</span>
       <span class="brand-title">Amorelot Snack Machine</span>
-      <span class="demo-pill">Sandbox Demo</span>
+      <span class="demo-pill">2-Mode Coin Box Demo</span>
     </div>
     <div class="topbar-actions">
       <button type="button" id="btnSoundToggle" class="btn-pill sound-on" onclick="toggleSound()">
         🔊 Sound ON
       </button>
-      <button type="button" class="btn-pill" onclick="resetDemoMachine()">
-        🔄 Reset Machine
+      <button type="button" id="btnResetDemo" class="btn-pill" onclick="resetDemoMachine()">
+        🔄 Reset
       </button>
-      <a href="/index.html" class="btn-pill">🛒 Back to Main Store</a>
+      <a href="/index.html" id="btnBackStore" class="btn-pill" onclick="return handleStoreExit(event)">
+        🛒 Main Store
+      </a>
     </div>
   </div>
 </header>
 
-<section class="allowance-strip">
-  <div class="allowance-card">
-    <div class="allowance-info">
-      <h2>🪙 Parent "Visual Allowance Coins" (0 Wallet Risk)</h2>
-      <p>
-        Set your child's treat limit below. Kids spend virtual coins inside the machine (<strong>1 Coin = ₹10</strong>), watch snacks drop into the chute, and you review &amp; pay the normal ₹ bill at checkout!
-      </p>
+<section class="mode-banner-wrap">
+  <div class="mode-banner" id="modeBanner">
+    <div>
+      <div class="mode-switch-group">
+        <button type="button" id="tabAdult" class="mode-tab active-adult" onclick="requestModeSwitch('adult')">
+          🧑 Adult Mode
+        </button>
+        <button type="button" id="tabKids" class="mode-tab" onclick="requestModeSwitch('kids')">
+          🧸 Children Mode <span id="lockBadge" style="display:none;">🔒</span>
+        </button>
+      </div>
+      <div id="modeDescription" style="font-size:0.78rem; color:#C4EFE0; margin-top:7px;">
+        <strong>Adult Mode:</strong> All treats &amp; energy/coffee drinks unlocked + drag coins from the Coin Box (or use Quick Fill). Switch to Children Mode to test Parent Lock!
+      </div>
     </div>
-    <div class="allowance-controls" id="budgetButtons">
-      <button type="button" class="budget-chip" onclick="setParentAllowance(6, this)">6 Coins (₹60)</button>
-      <button type="button" class="budget-chip active" onclick="setParentAllowance(10, this)">10 Coins (₹100) ⭐</button>
-      <button type="button" class="budget-chip" onclick="setParentAllowance(15, this)">15 Coins (₹150)</button>
-      <button type="button" class="budget-chip" onclick="setParentAllowance(999, this)">Unlimited Test</button>
+
+    <div>
+      <div style="font-size:0.7rem; font-weight:800; color:#FFE082; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.04em;">
+        🪙 Load Coin Box (1 Coin = ₹10):
+      </div>
+      <div class="budget-row" id="budgetButtons">
+        <button type="button" class="budget-chip" onclick="loadCoinBox(6, this)">6 Coins (₹60)</button>
+        <button type="button" class="budget-chip active" onclick="loadCoinBox(10, this)">10 Coins (₹100)</button>
+        <button type="button" class="budget-chip" onclick="loadCoinBox(15, this)">15 Coins (₹150)</button>
+      </div>
     </div>
   </div>
 </section>
 
 <main class="main-grid">
   <!-- LEFT: 2D INTERACTIVE VENDING MACHINE -->
-  <section class="machine-cabinet" aria-label="2D Virtual Vending Machine">
+  <section class="machine-cabinet" id="machineCabinet">
     <div class="machine-marquee">
       <div class="marquee-brand">
-        <div class="marquee-logo">🍫</div>
+        <div class="marquee-logo" id="marqueeLogo">⚡</div>
         <div>
-          <div class="marquee-text">AMORELOT MINI-VEND 2D</div>
-          <div class="marquee-sub">Tap any snack on the glass OR dial code on keypad</div>
+          <div class="marquee-text" id="marqueeTitle">AMORELOT VENDING • ADULT MODE</div>
+          <div class="marquee-sub" id="marqueeSub">Pick a coin with your finger &amp; drop it in the Coin Slot!</div>
         </div>
       </div>
-      <div class="coin-wallet-badge" id="coinBadge">
+      <div class="coin-wallet-badge">
         <span>🪙</span>
-        <span id="coinsRemainingLabel">10 Coins Left</span>
+        <span id="headerCoinsLabel">Box: 10 • In Slot: 0</span>
       </div>
     </div>
 
     <div class="machine-body">
-      <!-- Glass Shelves -->
-      <div class="glass-bay" id="glassBay">
-        <!-- Populated by JS -->
-      </div>
+      <!-- Glass Display Bay -->
+      <div class="glass-bay" id="glassBay"></div>
 
-      <!-- Hardware Control Panel -->
+      <!-- Control Panel with Coin Slot + Drag-and-Drop Coin Box -->
       <aside class="control-panel">
         <div class="lcd-screen">
           <div class="lcd-top">
             <span>SLOT: <strong id="lcdCode">--</strong></span>
-            <span id="lcdBudget">🪙 10</span>
+            <span id="lcdCredit">INSERTED: 0 🪙</span>
           </div>
-          <div class="lcd-main" id="lcdMain">TAP A SNACK OR TYPE A1–C4</div>
-          <div class="lcd-sub" id="lcdSub">1 Coin = ₹10 treat value</div>
-        </div>
-
-        <div class="coin-acceptor" id="coinAcceptor">
-          <div>
-            <div style="font-size:0.7rem; font-weight:800; color:#FFE082;">COIN SLOT</div>
-            <div style="font-size:0.68rem; color:#9BC4B4;" id="coinSlotHint">Auto-drops coins on Buy</div>
-          </div>
-          <div class="coin-slot-hole" title="Coin Acceptor"></div>
+          <div class="lcd-main" id="lcdMain">1. TAP A SNACK • 2. DRAG COINS</div>
+          <div class="lcd-sub" id="lcdSub">Pick gold coin below &amp; slide into slot!</div>
         </div>
 
         <div class="keypad-grid">
@@ -908,24 +1019,47 @@
           <button type="button" class="key-btn" onclick="pressKey('3')">3</button>
           <button type="button" class="key-btn" onclick="pressKey('4')">4</button>
           <button type="button" class="key-btn" onclick="pickRandomSnack()" title="Surprise Me">🎲</button>
-
-          <button type="button" class="key-btn row-key" onclick="pressKey('C')">C</button>
-          <button type="button" class="key-btn" style="grid-column: span 3; font-size:0.74rem; color:#9FE9CB;" onclick="collectAllFromChute()">
-            📥 OPEN PICKUP FLAP
-          </button>
         </div>
 
-        <button type="button" id="btnDispense" class="btn-dispense" onclick="dispenseSelected()">
-          <span>🪙</span> INSERT COINS &amp; DROP
-        </button>
+        <!-- REAL COIN ACCEPTOR SLOT DROP ZONE -->
+        <div class="coin-acceptor" id="coinAcceptor">
+          <div style="flex:1;">
+            <div style="font-size:0.72rem; font-weight:800; color:#FFE082;" id="slotDropTitle">
+              ⬆️ COIN SLOT (<span id="insertedCountNum">0</span> 🪙 IN)
+            </div>
+            <div style="font-size:0.66rem; color:#A3C9BA; margin-top:2px;" id="slotDropHint">
+              Drag gold coins here!
+            </div>
+            <button type="button" id="btnCoinReturn" class="coin-return-btn" onclick="returnInsertedCoins()" disabled>
+              ↩️ Coin Return
+            </button>
+          </div>
+          <div class="coin-slot-plate" title="Drop Coin Here">
+            <div class="coin-slit"></div>
+          </div>
+        </div>
 
-        <div style="font-size:0.7rem; color:#8DB8A7; text-align:center; line-height:1.3;">
-          Nothing is ordered until Parent approves in the Basket Tray →
+        <!-- PHYSICAL COIN BOX (PICK WITH FINGER & DRAG) -->
+        <div class="coin-box">
+          <div class="coin-box-header">
+            <span>🧰 YOUR COIN BOX</span>
+            <span id="boxCountLabel" style="font-family:'DM Mono', monospace; color:#FFD166;">10 coins</span>
+          </div>
+          <div class="coin-tray" id="coinTray"></div>
+        </div>
+
+        <div class="action-buttons-row">
+          <button type="button" id="btnDispense" class="btn-dispense" onclick="dispenseSelected()" disabled>
+            <span>⬇️</span> DROP SNACK
+          </button>
+          <button type="button" id="btnQuickFill" class="btn-quick-fill" onclick="quickFillForSelected()">
+            ⚡ Adult Quick-Fill Coins (Skip Drag)
+          </button>
         </div>
       </aside>
     </div>
 
-    <!-- Bottom Push Pickup Bin -->
+    <!-- Bottom Push Flap -->
     <div class="pickup-chute" id="pickupChute">
       <div class="chute-items" id="chuteItems">
         <span class="chute-flap-label">▼ PUSH FLAP • VENDED SNACKS DROP HERE ▼</span>
@@ -936,127 +1070,173 @@
     </div>
   </section>
 
-  <!-- RIGHT: PARENT BASKET & TESTER CONTROLS -->
+  <!-- RIGHT: BASKET, DELIVERY FEE RULES & TESTER CONTROLS -->
   <aside class="side-stack">
     <div class="panel-card">
       <div class="panel-title">
-        <span>🧺 Parent Review Basket</span>
-        <span style="font-size:0.78rem; color:#0C513F; background:#E7F4EE; padding:3px 9px; border-radius:999px;" id="basketCountBadge">0 items</span>
+        <span>🧺 Vending Basket</span>
+        <span style="font-size:0.76rem; color:#0C513F; background:#E7F4EE; padding:3px 9px; border-radius:999px;" id="basketCountBadge">0 items</span>
       </div>
 
       <div class="tray-list" id="trayList">
         <div class="tray-empty">
-          <strong>Machine tray is empty!</strong><br>
-          Tap any snack (like <strong>A1 Lay's</strong> or <strong>B2 Kinder Joy</strong>), press <strong>Insert Coins &amp; Drop</strong>, then collect it from the bottom flap.
+          <strong>Basket is empty!</strong><br>
+          Tap a snack (e.g. <strong>A1 Lay's • 2 🪙</strong>), drag <strong>2 Gold Coins</strong> with your finger from the Coin Box into the glowing Coin Slot, and press <strong>DROP SNACK</strong>!
         </div>
+      </div>
+
+      <div class="delivery-mode-box">
+        <div style="font-weight:800; color:#0C513F; margin-bottom:4px;">🛵 Delivery Fee Rule Test:</div>
+        <label class="delivery-opt">
+          <input type="radio" name="delivMode" value="bundle" checked onchange="renderBasketAndSummary()">
+          <span>Bundle with Family Order (₹0 Delivery)</span>
+        </label>
+        <label class="delivery-opt">
+          <input type="radio" name="delivMode" value="standalone" onchange="renderBasketAndSummary()">
+          <span>Snack-Only Drop (₹20 under ₹99)</span>
+        </label>
       </div>
 
       <div class="summary-box">
         <div class="summary-row">
-          <span style="color:#5B6762;">Parent Coin Limit</span>
-          <strong id="summaryLimit">10 Coins (₹100)</strong>
+          <span style="color:#5B6762;">Snacks Subtotal</span>
+          <strong id="summarySubtotal">₹0</strong>
         </div>
         <div class="summary-row">
-          <span style="color:#5B6762;">Coins Used</span>
-          <strong id="summaryUsed" style="color:#D98200;">0 Coins</strong>
+          <span style="color:#5B6762;">Delivery Fee</span>
+          <strong id="summaryDelivery">₹0</strong>
         </div>
         <div class="summary-row summary-total">
-          <span>Payable at Normal Checkout</span>
-          <span id="summaryInr">₹0</span>
+          <span>Order Total</span>
+          <span id="summaryTotal">₹0</span>
         </div>
       </div>
 
       <button type="button" id="btnPreviewCheckout" class="btn-checkout" disabled onclick="openCheckoutModal()">
-        ✅ Parent Approve &amp; Checkout (₹0)
+        ✅ Confirm &amp; Checkout (₹0)
       </button>
     </div>
 
     <div class="panel-card">
       <div class="panel-title">
         <span>🛠️ Tester Controls</span>
-        <span style="font-size:0.72rem; color:#5B6762;">Test edge cases</span>
+        <span style="font-size:0.72rem; color:#5B6762;">Try mode &amp; lock flows</span>
       </div>
       <div class="sim-grid">
-        <button type="button" class="sim-btn" onclick="toggleSlotSoldOut('C2')">
-          🏪 Toggle <strong>C2 Pepsi Can</strong> Sold Out / In Stock
+        <button type="button" class="sim-btn" onclick="requestModeSwitch(currentMode === 'adult' ? 'kids' : 'adult')">
+          🔄 Switch Adult ↔️ Children Mode (PIN: 1234)
         </button>
-        <button type="button" class="sim-btn" onclick="setParentAllowance(2, document.querySelector('.budget-chip'))">
-          💸 Test Low Budget (Set 2 Coins = ₹20)
+        <button type="button" class="sim-btn" onclick="toggleFirstSnackSoldOut()">
+          🏪 Toggle Slot A1 Sold Out / In Stock
         </button>
         <button type="button" class="sim-btn" onclick="resetDemoMachine()">
-          🔄 Refill All Snacks &amp; Reset Tray
+          🔄 Refill Snacks &amp; Coins
         </button>
       </div>
     </div>
   </aside>
 </main>
 
-<!-- PARENT CHECKOUT PREVIEW MODAL -->
+<!-- PARENT PIN UNLOCK MODAL -->
+<div class="modal-backdrop" id="pinModal">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="font-size:1.1rem; font-weight:800; color:#4C1D95;">🔒 Parent Unlock Required</h3>
+      <button type="button" onclick="closePinModal()" style="border:none; background:#F0F4F2; width:30px; height:30px; border-radius:50%; cursor:pointer; font-weight:800;">✕</button>
+    </div>
+    <p style="font-size:0.84rem; color:#5B6762; margin-top:8px; line-height:1.4;">
+      Children Mode is locked so kids can't exit or buy extra coins. Enter Parent PIN to unlock Adult Mode or load more coins.
+    </p>
+    <div style="background:#FFF8E6; border:1px solid #FDE68A; color:#92400E; font-size:0.78rem; font-weight:700; padding:7px 10px; border-radius:8px; margin-top:8px;">
+      🧪 Demo Test PIN: <strong>1234</strong>
+    </div>
+    <input type="password" inputmode="numeric" maxlength="4" id="pinInput" class="pin-input" placeholder="••••" onkeydown="if(event.key==='Enter') verifyParentPin()">
+    <div id="pinError" style="color:#DC2626; font-size:0.78rem; font-weight:700; min-height:18px; text-align:center;"></div>
+    <button type="button" onclick="verifyParentPin()" style="width:100%; background:#0C513F; color:white; border:none; border-radius:12px; padding:11px; font-family:'Outfit', sans-serif; font-weight:800; font-size:0.94rem; cursor:pointer; margin-top:6px;">
+      🔓 Unlock Adult Controls
+    </button>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
 <div class="modal-backdrop" id="checkoutModal">
   <div class="modal-card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="font-size:1.15rem; font-weight:800; color:#0C513F;">👨‍👩‍👧 Parent Checkout Approval</h3>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="font-size:1.12rem; font-weight:800; color:#0C513F;">🧾 Vending Order Summary</h3>
       <button type="button" onclick="closeCheckoutModal()" style="border:none; background:#F0F4F2; width:30px; height:30px; border-radius:50%; cursor:pointer; font-weight:800;">✕</button>
     </div>
-    <p style="font-size:0.84rem; color:#5B6762; line-height:1.4; margin-bottom:12px;">
-      Notice how safe this is: <strong>Zero pre-loaded wallet money</strong> was stored. Your child picked treats inside your Coin Allowance, and now you pay the exact order total normally:
-    </p>
-    <div id="modalOrderLines" style="background:#F7FAF8; border:1px solid #DCE4E0; border-radius:12px; padding:12px; margin-bottom:14px; font-size:0.86rem;"></div>
-    <div style="display:flex; justify-content:space-between; align-items:center; font-weight:800; font-size:1.05rem; margin-bottom:14px;">
-      <span>Total Payable (UPI / Card / COD):</span>
-      <span style="color:#0C513F;" id="modalTotalInr">₹0</span>
+    <div id="modalOrderLines" style="background:#F7FAF8; border:1px solid #DCE4E0; border-radius:12px; padding:12px; margin-bottom:12px; font-size:0.85rem;"></div>
+    <div style="display:flex; justify-content:space-between; font-size:0.86rem; color:#5B6762; margin-bottom:4px;">
+      <span>Delivery Charge</span>
+      <strong id="modalDeliveryLine">₹0</strong>
+    </div>
+    <div style="display:flex; justify-content:space-between; font-weight:800; font-size:1.08rem; margin-bottom:14px; color:#0C513F;">
+      <span>Grand Total</span>
+      <span id="modalTotalInr">₹0</span>
     </div>
     <button type="button" onclick="confirmDemoOrder()" style="width:100%; background:#0C513F; color:white; border:none; border-radius:12px; padding:12px; font-family:'Outfit', sans-serif; font-weight:800; font-size:0.95rem; cursor:pointer;">
-      🎉 Complete Demo Test Order
+      🎉 Complete Demo Test
     </button>
   </div>
 </div>
 
 <script>
-const COIN_INR_VALUE = 10; // Transparent 1:10 ratio: 1 Coin = ₹10
+const COIN_INR_VALUE = 10;
+const PARENT_PIN = '1234';
 
-const INITIAL_SLOTS = [
-  // Row A - Crunchy Snacks
+// Adult Mode has adult energy/coffee/protein picks + snacks; Children Mode hides energy/coffee & puts treats!
+const ADULT_SLOTS = [
   { code: 'A1', row: 'A', name: "Lay's Classic", short: "LAY'S", emoji: '🍟', price: 20, coins: 2, stock: 5, bg: 'linear-gradient(145deg, #F59E0B, #D97706)' },
-  { code: 'A2', row: 'A', name: 'Kurkure Masala', short: 'KURKURE', emoji: '🌶️', price: 20, coins: 2, stock: 5, bg: 'linear-gradient(145deg, #EF4444, #B91C1C)' },
-  { code: 'A3', row: 'A', name: 'Parle-G Gold', short: 'PARLE-G', emoji: '🍪', price: 30, coins: 3, stock: 5, bg: 'linear-gradient(145deg, #FBBF24, #B45309)' },
-  { code: 'A4', row: 'A', name: 'Oreo Choco', short: 'OREO', emoji: '⚫', price: 30, coins: 3, stock: 4, bg: 'linear-gradient(145deg, #2563EB, #1E3A8A)' },
+  { code: 'A2', row: 'A', name: 'Roasted Makhana', short: 'MAKHANA', emoji: '🥜', price: 40, coins: 4, stock: 5, bg: 'linear-gradient(145deg, #D97706, #92400E)' },
+  { code: 'A3', row: 'A', name: 'Kurkure Masala', short: 'KURKURE', emoji: '🌶️', price: 20, coins: 2, stock: 5, bg: 'linear-gradient(145deg, #EF4444, #B91C1C)' },
+  { code: 'A4', row: 'A', name: 'Protein Bar', short: 'PROTEIN', emoji: '💪', price: 50, coins: 5, stock: 4, bg: 'linear-gradient(145deg, #0F766E, #115E59)' },
 
-  // Row B - Chocolates & Sweets
-  { code: 'B1', row: 'B', name: 'Dairy Milk', short: 'DAIRY', emoji: '🍫', price: 20, coins: 2, stock: 6, bg: 'linear-gradient(145deg, #7C3AED, #4C1D95)' },
-  { code: 'B2', row: 'B', name: 'Kinder Joy', short: 'KINDER', emoji: '🥚', price: 50, coins: 5, stock: 3, bg: 'linear-gradient(145deg, #FB7185, #E11D48)' },
-  { code: 'B3', row: 'B', name: 'Choco Donut', short: 'DONUT', emoji: '🍩', price: 40, coins: 4, stock: 4, bg: 'linear-gradient(145deg, #92400E, #451A03)' },
-  { code: 'B4', row: 'B', name: 'Vanilla Cup', short: 'ICE CRM', emoji: '🍨', price: 30, coins: 3, stock: 4, bg: 'linear-gradient(145deg, #EC4899, #9D174D)' },
-
-  // Row C - Drinks & Mini Meals
-  { code: 'C1', row: 'C', name: 'Mango Frooti', short: 'FROOTI', emoji: '🥭', price: 20, coins: 2, stock: 6, bg: 'linear-gradient(145deg, #F97316, #C2410C)' },
-  { code: 'C2', row: 'C', name: 'Pepsi Can', short: 'PEPSI', emoji: '🥤', price: 40, coins: 4, stock: 5, bg: 'linear-gradient(145deg, #0284C7, #0C4A6E)' },
-  { code: 'C3', row: 'C', name: 'Cold Coffee', short: 'COFFEE', emoji: '🧋', price: 50, coins: 5, stock: 4, bg: 'linear-gradient(145deg, #78350F, #451A03)' },
-  { code: 'C4', row: 'C', name: 'Maggi 4-Pack', short: 'MAGGI', emoji: '🍜', price: 60, coins: 6, stock: 4, bg: 'linear-gradient(145deg, #EAB308, #A16207)' }
+  { code: 'B1', row: 'B', name: 'Cold Coffee', short: 'COFFEE', emoji: '🧋', price: 50, coins: 5, stock: 5, bg: 'linear-gradient(145deg, #78350F, #451A03)' },
+  { code: 'B2', row: 'B', name: 'Energy Boost', short: 'ENERGY', emoji: '⚡', price: 60, coins: 6, stock: 4, bg: 'linear-gradient(145deg, #1D4ED8, #1E3A8A)' },
+  { code: 'B3', row: 'B', name: 'Pepsi Black', short: 'PEPSI', emoji: '🥤', price: 40, coins: 4, stock: 5, bg: 'linear-gradient(145deg, #1F2937, #030712)' },
+  { code: 'B4', row: 'B', name: 'Maggi Cup', short: 'MAGGI', emoji: '🍜', price: 50, coins: 5, stock: 4, bg: 'linear-gradient(145deg, #EAB308, #A16207)' }
 ];
 
-let slots = JSON.parse(JSON.stringify(INITIAL_SLOTS));
-let parentBudgetCoins = 10;
+const KIDS_SLOTS = [
+  { code: 'A1', row: 'A', name: "Lay's Classic", short: "LAY'S", emoji: '🍟', price: 20, coins: 2, stock: 5, bg: 'linear-gradient(145deg, #F59E0B, #D97706)' },
+  { code: 'A2', row: 'A', name: 'Parle-G Gold', short: 'PARLE-G', emoji: '🍪', price: 30, coins: 3, stock: 5, bg: 'linear-gradient(145deg, #FBBF24, #B45309)' },
+  { code: 'A3', row: 'A', name: 'Oreo Choco', short: 'OREO', emoji: '⚫', price: 30, coins: 3, stock: 4, bg: 'linear-gradient(145deg, #2563EB, #1E3A8A)' },
+  { code: 'A4', row: 'A', name: 'Kurkure', short: 'KURKURE', emoji: '🌶️', price: 20, coins: 2, stock: 5, bg: 'linear-gradient(145deg, #EF4444, #B91C1C)' },
+
+  { code: 'B1', row: 'B', name: 'Dairy Milk', short: 'DAIRY', emoji: '🍫', price: 20, coins: 2, stock: 6, bg: 'linear-gradient(145deg, #7C3AED, #4C1D95)' },
+  { code: 'B2', row: 'B', name: 'Kinder Joy', short: 'KINDER', emoji: '🥚', price: 50, coins: 5, stock: 3, bg: 'linear-gradient(145deg, #FB7185, #E11D48)' },
+  { code: 'B3', row: 'B', name: 'Mango Frooti', short: 'FROOTI', emoji: '🥭', price: 20, coins: 2, stock: 6, bg: 'linear-gradient(145deg, #F97316, #C2410C)' },
+  { code: 'B4', row: 'B', name: 'Vanilla Cup', short: 'ICE CRM', emoji: '🍨', price: 30, coins: 3, stock: 4, bg: 'linear-gradient(145deg, #EC4899, #9D174D)' }
+];
+
+let currentMode = 'adult'; // 'adult' | 'kids'
+let slotsAdult = JSON.parse(JSON.stringify(ADULT_SLOTS));
+let slotsKids = JSON.parse(JSON.stringify(KIDS_SLOTS));
+let boxCoins = 10;        // Physical coins sitting inside user's Coin Box
+let insertedCoins = 0;    // Coins currently slid into the vending slot
 let selectedCode = '';
 let pendingRowKey = '';
 let isDispensing = false;
 let soundEnabled = true;
-let chuteQueue = []; // Snacks dropped in bottom flap waiting to be collected
-let basket = {}; // { code: { slot, qty } }
+let chuteQueue = [];
+let basket = {};
+let pendingPinAction = null;
 let audioCtx = null;
 
+function activeSlots() {
+  return currentMode === 'adult' ? slotsAdult : slotsKids;
+}
+
+/* ── WEB AUDIO SYNTHESIZER ── */
 function ensureAudio() {
   if (!soundEnabled) return null;
   if (!audioCtx) {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (AudioContext) audioCtx = new AudioContext();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
   }
-  if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume().catch(() => {});
-  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
   return audioCtx;
 }
-
 function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.08, delay = 0) {
   const ctx = ensureAudio();
   if (!ctx) return;
@@ -1072,25 +1252,29 @@ function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.08, delay = 
   osc.start(now);
   osc.stop(now + duration);
 }
-
 function playSound(kind) {
   if (!soundEnabled) return;
   if (kind === 'beep') playTone(880, 0.06, 'square', 0.04);
   if (kind === 'error') {
     playTone(220, 0.12, 'sawtooth', 0.06, 0);
-    playTone(170, 0.16, 'sawtooth', 0.06, 0.13);
+    playTone(170, 0.16, 'sawtooth', 0.06, 0.12);
   }
   if (kind === 'coin') {
-    playTone(1450, 0.06, 'sine', 0.07, 0);
-    playTone(2150, 0.11, 'sine', 0.07, 0.055);
+    playTone(1580, 0.055, 'sine', 0.08, 0);
+    playTone(2320, 0.11, 'sine', 0.08, 0.05);
+  }
+  if (kind === 'return') {
+    playTone(1300, 0.06, 'sine', 0.07, 0);
+    playTone(980, 0.06, 'sine', 0.07, 0.07);
+    playTone(1150, 0.09, 'sine', 0.07, 0.14);
   }
   if (kind === 'whir') {
-    playTone(190, 0.25, 'triangle', 0.06, 0);
-    playTone(240, 0.25, 'triangle', 0.05, 0.16);
+    playTone(190, 0.24, 'triangle', 0.06, 0);
+    playTone(250, 0.24, 'triangle', 0.05, 0.16);
   }
   if (kind === 'thud') {
     playTone(110, 0.16, 'sine', 0.14, 0);
-    playTone(720, 0.1, 'sine', 0.05, 0.08);
+    playTone(720, 0.09, 'sine', 0.05, 0.07);
   }
   if (kind === 'collect') {
     playTone(587, 0.08, 'sine', 0.07, 0);
@@ -1106,18 +1290,84 @@ function toggleSound() {
   if (soundEnabled) playSound('beep');
 }
 
-function getCoinsUsed() {
-  let used = 0;
-  chuteQueue.forEach(item => used += item.coins);
-  Object.values(basket).forEach(entry => used += entry.slot.coins * entry.qty);
-  return used;
+/* ── MODE SWITCHING WITH PARENT LOCK ── */
+function requestModeSwitch(targetMode) {
+  if (targetMode === currentMode || isDispensing) return;
+  if (currentMode === 'kids' && targetMode === 'adult') {
+    openPinModal(() => applyMode('adult'));
+    return;
+  }
+  applyMode(targetMode);
 }
 
-function getCoinsRemaining() {
-  if (parentBudgetCoins >= 999) return 999;
-  return Math.max(0, parentBudgetCoins - getCoinsUsed());
+function applyMode(mode) {
+  currentMode = mode;
+  selectedCode = '';
+  pendingRowKey = '';
+  // Return any inserted coins safely to box on mode change
+  if (insertedCoins > 0) {
+    boxCoins += insertedCoins;
+    insertedCoins = 0;
+  }
+
+  const isKids = mode === 'kids';
+  document.getElementById('modeBanner').classList.toggle('kids-theme', isKids);
+  document.getElementById('machineCabinet').classList.toggle('kids-cabinet', isKids);
+  document.getElementById('tabAdult').className = 'mode-tab' + (!isKids ? ' active-adult' : '');
+  document.getElementById('tabKids').className = 'mode-tab' + (isKids ? ' active-kids' : '');
+  document.getElementById('lockBadge').style.display = isKids ? 'inline' : 'none';
+  document.getElementById('btnBackStore').classList.toggle('locked', isKids);
+
+  document.getElementById('marqueeLogo').textContent = isKids ? '🧸' : '⚡';
+  document.getElementById('marqueeTitle').textContent = isKids
+    ? 'AMORELOT VENDING • CHILDREN MODE 🔒'
+    : 'AMORELOT VENDING • ADULT MODE';
+  document.getElementById('modeDescription').innerHTML = isKids
+    ? '<strong>Children Mode Locked 🔒:</strong> Kid-safe treats only + strictly limited to the Coin Box! Tap 🧑 Adult Mode (PIN: <strong>1234</strong>) to unlock.'
+    : '<strong>Adult Mode:</strong> All treats &amp; energy/coffee drinks unlocked + drag coins from the Coin Box (or use Quick Fill). Switch to Children Mode to test Parent Lock!';
+
+  document.getElementById('btnQuickFill').style.display = isKids ? 'none' : 'block';
+  playSound('collect');
+  renderAll();
+  updateLcd(
+    isKids ? 'CHILDREN MODE ACTIVE 🔒' : 'ADULT MODE ACTIVE ⚡',
+    'TAP A SNACK THEN DRAG COINS TO SLOT'
+  );
 }
 
+function handleStoreExit(e) {
+  if (currentMode === 'kids') {
+    e.preventDefault();
+    openPinModal(() => { window.location.href = '/index.html'; });
+    return false;
+  }
+  return true;
+}
+
+function openPinModal(onUnlock) {
+  pendingPinAction = onUnlock;
+  document.getElementById('pinInput').value = '';
+  document.getElementById('pinError').textContent = '';
+  document.getElementById('pinModal').classList.add('open');
+  setTimeout(() => document.getElementById('pinInput').focus(), 60);
+}
+function closePinModal() {
+  pendingPinAction = null;
+  document.getElementById('pinModal').classList.remove('open');
+}
+function verifyParentPin() {
+  const val = document.getElementById('pinInput').value.trim();
+  if (val !== PARENT_PIN) {
+    playSound('error');
+    document.getElementById('pinError').textContent = 'Wrong PIN! Demo PIN is 1234.';
+    return;
+  }
+  const cb = pendingPinAction;
+  closePinModal();
+  if (cb) cb();
+}
+
+/* ── RENDERING SHELVES & COIN BOX ── */
 function coilSvgMarkup() {
   return `
     <svg class="coil-svg" viewBox="0 0 64 64" fill="none">
@@ -1130,9 +1380,10 @@ function coilSvgMarkup() {
 
 function renderMachineShelves() {
   const bay = document.getElementById('glassBay');
-  const rows = ['A', 'B', 'C'];
+  const list = activeSlots();
+  const rows = ['A', 'B'];
   bay.innerHTML = rows.map(rowKey => {
-    const rowSlots = slots.filter(s => s.row === rowKey);
+    const rowSlots = list.filter(s => s.row === rowKey);
     return `
       <div class="shelf-row">
         ${rowSlots.map(s => {
@@ -1165,58 +1416,245 @@ function renderMachineShelves() {
   }).join('');
 }
 
-function updateLcdAndHud(customMain, customSub) {
-  const left = getCoinsRemaining();
-  const isUnlimited = parentBudgetCoins >= 999;
-  document.getElementById('coinsRemainingLabel').textContent = isUnlimited ? 'Unlimited Coins' : `${left} Coins Left`;
-  document.getElementById('lcdBudget').textContent = isUnlimited ? '🪙 ∞' : `🪙 ${left}`;
+function renderCoinBox() {
+  const tray = document.getElementById('coinTray');
+  document.getElementById('boxCountLabel').textContent = `${boxCoins} coin${boxCoins === 1 ? '' : 's'}`;
+  document.getElementById('headerCoinsLabel').textContent = `Box: ${boxCoins} • In Slot: ${insertedCoins}`;
+  document.getElementById('insertedCountNum').textContent = insertedCoins;
+  document.getElementById('btnCoinReturn').disabled = insertedCoins <= 0 || isDispensing;
 
-  const slot = slots.find(s => s.code === selectedCode);
+  if (boxCoins <= 0) {
+    tray.innerHTML = `<span style="font-size:0.72rem; color:#FCD34D; text-align:center;">Coin Box empty! ${currentMode === 'kids' ? 'Ask Mom/Dad (PIN 1234)' : 'Tap Load Coin Box above'}</span>`;
+    return;
+  }
+
+  // Render up to 12 tactile coins visually (and "+N" badge if more)
+  const visibleCount = Math.min(boxCoins, 12);
+  let html = '';
+  for (let i = 0; i < visibleCount; i++) {
+    html += `
+      <div class="physical-coin" title="Hold & drag to the Coin Slot!" onpointerdown="startCoinDrag(event, this)">
+        <span>₹10</span>
+        <span style="font-size:0.5rem; opacity:0.85;">COIN</span>
+      </div>
+    `;
+  }
+  if (boxCoins > 12) {
+    html += `<span style="font-size:0.74rem; font-weight:800; color:#FFE082;">+${boxCoins - 12} more</span>`;
+  }
+  tray.innerHTML = html;
+}
+
+/* ── FINGER / MOUSE DRAG-AND-DROP COIN TO SLOT ── */
+let activeDrag = null;
+
+function startCoinDrag(e, coinEl) {
+  if (isDispensing || boxCoins <= 0) return;
+  e.preventDefault();
+  ensureAudio();
+
+  const ghost = document.createElement('div');
+  ghost.className = 'coin-drag-ghost';
+  ghost.innerHTML = `<span>₹10</span><span style="font-size:0.52rem;">COIN</span>`;
+  ghost.style.left = e.clientX + 'px';
+  ghost.style.top = e.clientY + 'px';
+  document.body.appendChild(ghost);
+
+  coinEl.classList.add('dragging-source');
+  const acceptor = document.getElementById('coinAcceptor');
+  acceptor.classList.add('drag-target-active');
+
+  activeDrag = {
+    pointerId: e.pointerId,
+    startX: e.clientX,
+    startY: e.clientY,
+    coinEl,
+    ghost,
+    acceptor,
+    moved: false
+  };
+
+  window.addEventListener('pointermove', onCoinPointerMove);
+  window.addEventListener('pointerup', onCoinPointerUp);
+  window.addEventListener('pointercancel', onCoinPointerCancel);
+}
+
+function isOverAcceptor(x, y, acceptor) {
+  const rect = acceptor.getBoundingClientRect();
+  const pad = 34; // Forgiving drop target for little fingers!
+  return (
+    x >= rect.left - pad &&
+    x <= rect.right + pad &&
+    y >= rect.top - pad &&
+    y <= rect.bottom + pad
+  );
+}
+
+function onCoinPointerMove(e) {
+  if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+  const dist = Math.hypot(e.clientX - activeDrag.startX, e.clientY - activeDrag.startY);
+  if (dist > 8) activeDrag.moved = true;
+
+  activeDrag.ghost.style.left = e.clientX + 'px';
+  activeDrag.ghost.style.top = e.clientY + 'px';
+
+  const hovering = isOverAcceptor(e.clientX, e.clientY, activeDrag.acceptor);
+  activeDrag.acceptor.classList.toggle('drag-hover', hovering);
+}
+
+function cleanupDragListeners() {
+  window.removeEventListener('pointermove', onCoinPointerMove);
+  window.removeEventListener('pointerup', onCoinPointerUp);
+  window.removeEventListener('pointercancel', onCoinPointerCancel);
+}
+
+function onCoinPointerUp(e) {
+  if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+  cleanupDragListeners();
+
+  const { coinEl, ghost, acceptor, moved } = activeDrag;
+  const droppedInSlot = isOverAcceptor(e.clientX, e.clientY, acceptor);
+  activeDrag = null;
+
+  acceptor.classList.remove('drag-target-active', 'drag-hover');
+  coinEl.classList.remove('dragging-source');
+
+  if (droppedInSlot) {
+    // Snap ghost into the actual slit!
+    const slitRect = acceptor.querySelector('.coin-slit').getBoundingClientRect();
+    ghost.style.left = (slitRect.left + slitRect.width / 2) + 'px';
+    ghost.style.top = (slitRect.top + slitRect.height / 2) + 'px';
+    ghost.classList.add('swallow');
+    setTimeout(() => ghost.remove(), 210);
+    acceptSingleCoin();
+  } else {
+    ghost.remove();
+    if (!moved) {
+      playSound('beep');
+      updateLcd('HOLD & DRAG COIN ↗️', 'SLIDE THE GOLD COIN INTO THE GLOWING SLOT');
+    }
+  }
+}
+
+function onCoinPointerCancel() {
+  if (!activeDrag) return;
+  cleanupDragListeners();
+  activeDrag.acceptor.classList.remove('drag-target-active', 'drag-hover');
+  activeDrag.coinEl.classList.remove('dragging-source');
+  activeDrag.ghost.remove();
+  activeDrag = null;
+}
+
+function acceptSingleCoin() {
+  if (boxCoins <= 0 || isDispensing) return;
+  boxCoins -= 1;
+  insertedCoins += 1;
+  playSound('coin');
+  if (navigator.vibrate) {
+    try { navigator.vibrate(25); } catch (_) {}
+  }
+  renderCoinBox();
+  updateLcd();
+}
+
+function returnInsertedCoins() {
+  if (insertedCoins <= 0 || isDispensing) return;
+  boxCoins += insertedCoins;
+  const returned = insertedCoins;
+  insertedCoins = 0;
+  playSound('return');
+  renderCoinBox();
+  updateLcd(`RETURNED ${returned} COIN${returned > 1 ? 'S' : ''} ↩️`, 'BACK IN YOUR COIN BOX');
+}
+
+function quickFillForSelected() {
+  if (currentMode !== 'adult' || isDispensing) return;
+  const slot = activeSlots().find(s => s.code === selectedCode);
+  if (!slot) {
+    playSound('error');
+    updateLcd('SELECT A SNACK FIRST', 'TAP ANY ITEM ON THE GLASS');
+    return;
+  }
+  const needed = Math.max(0, slot.coins - insertedCoins);
+  if (needed === 0) {
+    dispenseSelected();
+    return;
+  }
+  if (boxCoins < needed) {
+    playSound('error');
+    updateLcd('NOT ENOUGH COINS IN BOX', `NEED ${needed} MORE — LOAD COINS ABOVE`);
+    return;
+  }
+  boxCoins -= needed;
+  insertedCoins += needed;
+  playSound('coin');
+  renderCoinBox();
+  updateLcd();
+}
+
+/* ── LCD & SELECTION ── */
+function updateLcd(customMain, customSub) {
+  document.getElementById('lcdCredit').textContent = `INSERTED: ${insertedCoins} 🪙`;
+  const list = activeSlots();
+  const slot = list.find(s => s.code === selectedCode);
   document.getElementById('lcdCode').textContent = selectedCode || (pendingRowKey ? pendingRowKey + '_' : '--');
+
+  const dispenseBtn = document.getElementById('btnDispense');
+  const quickBtn = document.getElementById('btnQuickFill');
 
   if (customMain) {
     document.getElementById('lcdMain').textContent = customMain;
     document.getElementById('lcdSub').textContent = customSub || '';
   } else if (slot) {
-    document.getElementById('lcdMain').textContent = `${slot.code}: ${slot.name.toUpperCase()}`;
+    document.getElementById('lcdMain').textContent = `${slot.code}: ${slot.name.toUpperCase()} (${slot.coins} 🪙)`;
     if (slot.stock <= 0) {
-      document.getElementById('lcdSub').textContent = 'SOLD OUT IN NEARBY STORE';
-    } else if (!isUnlimited && left < slot.coins) {
-      document.getElementById('lcdSub').textContent = `NEED ${slot.coins} 🪙 — ONLY ${left} LEFT!`;
+      document.getElementById('lcdSub').textContent = 'SOLD OUT — PICK ANOTHER SLOT';
+    } else if (insertedCoins >= slot.coins) {
+      document.getElementById('lcdSub').textContent = 'CREDIT READY! PRESS GREEN DROP BUTTON 👇';
     } else {
-      document.getElementById('lcdSub').textContent = `COST: ${slot.coins} COINS (₹${slot.price}) • READY`;
+      const more = slot.coins - insertedCoins;
+      document.getElementById('lcdSub').textContent = `DRAG ${more} MORE COIN${more > 1 ? 'S' : ''} INTO SLOT`;
     }
   } else if (pendingRowKey) {
     document.getElementById('lcdMain').textContent = `ROW ${pendingRowKey} SELECTED`;
-    document.getElementById('lcdSub').textContent = 'NOW TAP 1, 2, 3 OR 4';
+    document.getElementById('lcdSub').textContent = 'TAP 1, 2, 3 OR 4';
   } else {
-    document.getElementById('lcdMain').textContent = 'TAP A SNACK OR TYPE A1–C4';
-    document.getElementById('lcdSub').textContent = '1 Coin = ₹10 treat value';
+    document.getElementById('lcdMain').textContent = '1. TAP A SNACK • 2. DRAG COINS';
+    document.getElementById('lcdSub').textContent = insertedCoins > 0
+      ? `${insertedCoins} 🪙 IN MACHINE — PICK A SNACK!`
+      : 'Pick gold coin below & slide into slot!';
   }
 
-  const dispenseBtn = document.getElementById('btnDispense');
-  dispenseBtn.disabled = isDispensing || !slot || slot.stock <= 0;
+  const canDrop = !isDispensing && slot && slot.stock > 0 && insertedCoins >= slot.coins;
+  dispenseBtn.disabled = !canDrop;
+  dispenseBtn.innerHTML = canDrop
+    ? `<span>🟢</span> DROP ${slot.short} (${slot.coins} 🪙)`
+    : (slot ? `<span>🪙</span> NEED ${Math.max(0, slot.coins - insertedCoins)} MORE COIN(S)` : `<span>⬇️</span> DROP SNACK`);
+
+  if (quickBtn) {
+    quickBtn.disabled = isDispensing || !slot || slot.stock <= 0;
+  }
 }
 
 function selectSlot(code) {
   if (isDispensing) return;
-  const slot = slots.find(s => s.code === code);
+  const slot = activeSlots().find(s => s.code === code);
   if (!slot) return;
   playSound('beep');
   selectedCode = code;
   pendingRowKey = '';
   renderMachineShelves();
-  updateLcdAndHud();
+  updateLcd();
 }
 
 function pressKey(ch) {
   if (isDispensing) return;
   playSound('beep');
-  if (['A', 'B', 'C'].includes(ch)) {
+  if (['A', 'B'].includes(ch)) {
     pendingRowKey = ch;
     selectedCode = '';
     renderMachineShelves();
-    updateLcdAndHud();
+    updateLcd();
     return;
   }
   if (['1', '2', '3', '4'].includes(ch)) {
@@ -1231,29 +1669,27 @@ function clearSelection() {
   selectedCode = '';
   pendingRowKey = '';
   renderMachineShelves();
-  updateLcdAndHud();
+  updateLcd();
 }
 
 function pickRandomSnack() {
   if (isDispensing) return;
-  const left = getCoinsRemaining();
-  const affordable = slots.filter(s => s.stock > 0 && (parentBudgetCoins >= 999 || s.coins <= left));
-  if (!affordable.length) {
+  const totalAvail = boxCoins + insertedCoins;
+  const options = activeSlots().filter(s => s.stock > 0 && s.coins <= totalAvail);
+  if (!options.length) {
     playSound('error');
-    updateLcdAndHud('NO AFFORDABLE SNACKS LEFT', 'ASK PARENT FOR MORE COINS OR COLLECT');
+    updateLcd('NO AFFORDABLE SNACKS LEFT', 'LOAD MORE COINS OR RETURN COINS');
     return;
   }
-  const pick = affordable[Math.floor(Math.random() * affordable.length)];
+  const pick = options[Math.floor(Math.random() * options.length)];
   selectSlot(pick.code);
 }
 
+/* ── DISPENSING & DROP ANIMATION ── */
 function animateFlyingDrop(slot, onLanded) {
   const cell = document.getElementById(`slot-${slot.code}`);
   const chute = document.getElementById('pickupChute');
-  if (!cell || !chute) {
-    onLanded();
-    return;
-  }
+  if (!cell || !chute) { onLanded(); return; }
   const art = cell.querySelector('.snack-art');
   const startRect = art.getBoundingClientRect();
   const endRect = chute.getBoundingClientRect();
@@ -1278,59 +1714,33 @@ function animateFlyingDrop(slot, onLanded) {
     });
   });
 
-  setTimeout(() => {
-    flyer.remove();
-    onLanded();
-  }, 590);
+  setTimeout(() => { flyer.remove(); onLanded(); }, 570);
 }
 
 function dispenseSelected() {
   if (isDispensing) return;
-  const slot = slots.find(s => s.code === selectedCode);
-  if (!slot) {
+  const slot = activeSlots().find(s => s.code === selectedCode);
+  if (!slot || slot.stock <= 0 || insertedCoins < slot.coins) {
     playSound('error');
-    updateLcdAndHud('SELECT A SLOT FIRST', 'TAP ANY SNACK ON THE GLASS');
-    return;
-  }
-  if (slot.stock <= 0) {
-    playSound('error');
-    updateLcdAndHud('ITEM SOLD OUT', 'CHOOSE ANOTHER SLOT');
-    return;
-  }
-  const left = getCoinsRemaining();
-  if (parentBudgetCoins < 999 && left < slot.coins) {
-    playSound('error');
-    updateLcdAndHud('COINS EMPTY! 🪙', `NEED ${slot.coins} COINS • ASK MOM/DAD`);
     return;
   }
 
   isDispensing = true;
-  document.getElementById('btnDispense').disabled = true;
+  insertedCoins -= slot.coins;
+  renderCoinBox();
+  updateLcd(`SPINNING COIL ${slot.code}...`, 'HOLD ON! DROPPING SNACK...');
 
-  // Step 1: Coin drop sound & glow
-  const acceptor = document.getElementById('coinAcceptor');
-  acceptor.classList.add('inserting');
-  updateLcdAndHud(`INSERTING ${slot.coins} COINS...`, `PREPARING ${slot.code} ${slot.name.toUpperCase()}`);
-  for (let i = 0; i < Math.min(slot.coins, 4); i++) {
-    setTimeout(() => playSound('coin'), i * 110);
-  }
+  const cell = document.getElementById(`slot-${slot.code}`);
+  if (cell) cell.classList.add('spinning');
+  playSound('whir');
 
-  // Step 2: Spin coil
-  setTimeout(() => {
-    acceptor.classList.remove('inserting');
-    const cell = document.getElementById(`slot-${slot.code}`);
-    if (cell) cell.classList.add('spinning');
-    playSound('whir');
-    updateLcdAndHud(`SPINNING COIL ${slot.code}...`, 'HOLD ON! DROPPING SNACK...');
-  }, 460);
-
-  // Step 3: Gravity drop into chute
   setTimeout(() => {
     slot.stock -= 1;
     animateFlyingDrop(slot, () => {
       playSound('thud');
       chuteQueue.push({
         uid: Date.now() + '-' + Math.random().toString(16).slice(2, 6),
+        mode: currentMode,
         code: slot.code,
         name: slot.name,
         emoji: slot.emoji,
@@ -1339,11 +1749,11 @@ function dispenseSelected() {
       });
       isDispensing = false;
       renderMachineShelves();
+      renderCoinBox();
       renderChute();
-      renderBasketAndSummary();
-      updateLcdAndHud('SNACK DROPPED! 👇', 'TAP FLAP BELOW TO COLLECT INTO BASKET');
+      updateLcd('SNACK DROPPED! 👇', 'TAP FLAP BELOW TO COLLECT INTO BASKET');
     });
-  }, 980);
+  }, 520);
 }
 
 function renderChute() {
@@ -1361,11 +1771,11 @@ function renderChute() {
   chute.classList.add('has-items');
   collectBtn.style.display = 'inline-flex';
   container.innerHTML = chuteQueue.map(item => `
-    <div class="dropped-snack-pill" onclick="collectSingleFromChute('${item.uid}')" title="Tap to grab snack">
+    <div class="dropped-snack-pill" onclick="collectSingleFromChute('${item.uid}')">
       <span style="font-size:1.35rem;">${item.emoji}</span>
       <div>
         <div style="font-size:0.78rem; font-weight:800;">${item.name}</div>
-        <div style="font-size:0.66rem; color:#FFE082;">Tap to collect!</div>
+        <div style="font-size:0.65rem; color:#FFE082;">Tap to collect!</div>
       </div>
     </div>
   `).join('');
@@ -1375,168 +1785,179 @@ function collectSingleFromChute(uid) {
   const idx = chuteQueue.findIndex(i => i.uid === uid);
   if (idx === -1) return;
   const [item] = chuteQueue.splice(idx, 1);
-  const slot = slots.find(s => s.code === item.code);
-  if (!basket[item.code]) basket[item.code] = { slot, qty: 0 };
-  basket[item.code].qty += 1;
+  const key = `${item.mode}-${item.code}`;
+  if (!basket[key]) basket[key] = { item, qty: 0 };
+  basket[key].qty += 1;
   playSound('collect');
   renderChute();
   renderBasketAndSummary();
-  updateLcdAndHud('COLLECTED TO BASKET! 🧺', 'PICK ANOTHER SNACK OR CHECKOUT');
+  updateLcd('COLLECTED! 🧺', 'DRAG MORE COINS OR CHECKOUT');
 }
 
 function collectAllFromChute() {
-  if (!chuteQueue.length) {
-    playSound('beep');
-    updateLcdAndHud('FLAP IS EMPTY', 'VEND A SNACK FIRST!');
-    return;
-  }
+  if (!chuteQueue.length) return;
   while (chuteQueue.length) {
     const item = chuteQueue.shift();
-    const slot = slots.find(s => s.code === item.code);
-    if (!basket[item.code]) basket[item.code] = { slot, qty: 0 };
-    basket[item.code].qty += 1;
+    const key = `${item.mode}-${item.code}`;
+    if (!basket[key]) basket[key] = { item, qty: 0 };
+    basket[key].qty += 1;
   }
   playSound('collect');
   renderChute();
   renderBasketAndSummary();
-  updateLcdAndHud('ALL SNACKS COLLECTED! 🎉', 'READY FOR PARENT APPROVAL');
+  updateLcd('ALL COLLECTED! 🎉', 'READY FOR CHECKOUT');
 }
 
-function changeBasketQty(code, delta) {
-  const entry = basket[code];
+function removeBasketItem(key) {
+  const entry = basket[key];
   if (!entry) return;
-  if (delta > 0) {
-    if (entry.slot.stock <= 0) {
-      playSound('error');
-      return;
-    }
-    if (parentBudgetCoins < 999 && getCoinsRemaining() < entry.slot.coins) {
-      playSound('error');
-      updateLcdAndHud('COIN LIMIT REACHED 🪙', 'INCREASE ALLOWANCE TO ADD MORE');
-      return;
-    }
-    entry.slot.stock -= 1;
-    entry.qty += 1;
-    playSound('beep');
-  } else {
-    entry.slot.stock += 1;
-    entry.qty -= 1;
-    if (entry.qty <= 0) delete basket[code];
-    playSound('beep');
-  }
-  renderMachineShelves();
-  renderBasketAndSummary();
-  updateLcdAndHud();
+  // Refund coins back into box & restore stock
+  const list = entry.item.mode === 'adult' ? slotsAdult : slotsKids;
+  const slot = list.find(s => s.code === entry.item.code);
+  if (slot) slot.stock += 1;
+  boxCoins += entry.item.coins;
+  entry.qty -= 1;
+  if (entry.qty <= 0) delete basket[key];
+  playSound('return');
+  renderAll();
+  updateLcd();
+}
+
+function getDeliveryFee(subtotal) {
+  if (subtotal <= 0) return 0;
+  const mode = document.querySelector('input[name="delivMode"]:checked')?.value || 'bundle';
+  if (mode === 'bundle') return 0;
+  return subtotal >= 99 ? 0 : 20;
 }
 
 function renderBasketAndSummary() {
-  const entries = Object.values(basket);
+  const entries = Object.entries(basket);
   const listEl = document.getElementById('trayList');
   let totalItems = 0;
-  let totalInr = 0;
+  let subtotal = 0;
 
   if (!entries.length) {
     listEl.innerHTML = `
       <div class="tray-empty">
-        <strong>Machine tray is empty!</strong><br>
-        Tap any snack (like <strong>A1 Lay's</strong> or <strong>B2 Kinder Joy</strong>), press <strong>Insert Coins &amp; Drop</strong>, then collect it from the bottom flap.
+        <strong>Basket is empty!</strong><br>
+        Tap a snack (e.g. <strong>A1 Lay's • 2 🪙</strong>), drag <strong>2 Gold Coins</strong> with your finger from the Coin Box into the glowing Coin Slot, and press <strong>DROP SNACK</strong>!
       </div>`;
   } else {
-    listEl.innerHTML = entries.map(({ slot, qty }) => {
+    listEl.innerHTML = entries.map(([key, { item, qty }]) => {
       totalItems += qty;
-      totalInr += slot.price * qty;
+      subtotal += item.price * qty;
       return `
         <div class="tray-item">
-          <div class="tray-item-left">
-            <span style="font-size:1.5rem;">${slot.emoji}</span>
+          <div style="display:flex; align-items:center; gap:9px;">
+            <span style="font-size:1.45rem;">${item.emoji}</span>
             <div>
-              <div style="font-weight:800; font-size:0.86rem;">${slot.name}</div>
-              <div style="font-size:0.74rem; color:#5B6762;">${slot.coins * qty} 🪙 • ₹${slot.price * qty}</div>
+              <div style="font-weight:800; font-size:0.84rem;">${item.name} × ${qty}</div>
+              <div style="font-size:0.72rem; color:#5B6762;">${item.coins * qty} 🪙 • ₹${item.price * qty}</div>
             </div>
           </div>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <button type="button" class="tray-qty-btn" onclick="changeBasketQty('${slot.code}', -1)">−</button>
-            <strong style="min-width:18px; text-align:center; font-size:0.86rem;">${qty}</strong>
-            <button type="button" class="tray-qty-btn" onclick="changeBasketQty('${slot.code}', 1)">+</button>
-          </div>
+          <button type="button" class="tray-qty-btn" title="Return 1 item &amp; refund coins" onclick="removeBasketItem('${key}')">−</button>
         </div>
       `;
     }).join('');
   }
 
+  const delivery = getDeliveryFee(subtotal);
+  const grandTotal = subtotal + delivery;
+
   document.getElementById('basketCountBadge').textContent = `${totalItems} item${totalItems === 1 ? '' : 's'}`;
-  document.getElementById('summaryLimit').textContent =
-    parentBudgetCoins >= 999 ? 'Unlimited (Test)' : `${parentBudgetCoins} Coins (₹${parentBudgetCoins * COIN_INR_VALUE})`;
-  document.getElementById('summaryUsed').textContent = `${getCoinsUsed()} Coins`;
-  document.getElementById('summaryInr').textContent = `₹${totalInr}`;
+  document.getElementById('summarySubtotal').textContent = `₹${subtotal}`;
+  document.getElementById('summaryDelivery').textContent = delivery === 0 && subtotal > 0 ? '₹0 (FREE)' : `₹${delivery}`;
+  document.getElementById('summaryTotal').textContent = `₹${grandTotal}`;
 
   const checkoutBtn = document.getElementById('btnPreviewCheckout');
   checkoutBtn.disabled = totalItems === 0;
-  checkoutBtn.textContent = `✅ Parent Approve & Checkout (₹${totalInr})`;
+  checkoutBtn.textContent = `✅ Confirm & Checkout (₹${grandTotal})`;
 }
 
-function setParentAllowance(coins, btnEl) {
-  parentBudgetCoins = coins;
+/* ── PARENT COIN BOX LOADING & TESTER CONTROLS ── */
+function loadCoinBox(amount, btnEl) {
+  if (currentMode === 'kids') {
+    openPinModal(() => loadCoinBoxUnlocked(amount, btnEl));
+    return;
+  }
+  loadCoinBoxUnlocked(amount, btnEl);
+}
+
+function loadCoinBoxUnlocked(amount, btnEl) {
+  boxCoins = amount;
   document.querySelectorAll('.budget-chip').forEach(b => b.classList.remove('active'));
   if (btnEl) btnEl.classList.add('active');
   playSound('coin');
-  renderBasketAndSummary();
-  updateLcdAndHud();
+  renderCoinBox();
+  updateLcd(`LOADED ${amount} COINS 🪙`, 'PICK A COIN & DRAG INTO THE SLOT!');
 }
 
-function toggleSlotSoldOut(code) {
-  const slot = slots.find(s => s.code === code);
-  if (!slot) return;
-  slot.stock = slot.stock > 0 ? 0 : 5;
+function toggleFirstSnackSoldOut() {
+  const first = activeSlots()[0];
+  first.stock = first.stock > 0 ? 0 : 5;
   playSound('beep');
   renderMachineShelves();
-  updateLcdAndHud();
+  updateLcd();
 }
 
 function resetDemoMachine() {
-  slots = JSON.parse(JSON.stringify(INITIAL_SLOTS));
+  if (currentMode === 'kids') {
+    openPinModal(() => performReset());
+    return;
+  }
+  performReset();
+}
+
+function performReset() {
+  slotsAdult = JSON.parse(JSON.stringify(ADULT_SLOTS));
+  slotsKids = JSON.parse(JSON.stringify(KIDS_SLOTS));
+  boxCoins = 10;
+  insertedCoins = 0;
   chuteQueue = [];
   basket = {};
   selectedCode = '';
   pendingRowKey = '';
   isDispensing = false;
+  document.querySelectorAll('.budget-chip').forEach((b, idx) => b.classList.toggle('active', idx === 1));
   playSound('collect');
-  renderMachineShelves();
-  renderChute();
-  renderBasketAndSummary();
-  updateLcdAndHud('MACHINE REFILLED! ✨', 'TAP ANY SNACK TO TEST');
+  renderAll();
+  updateLcd('MACHINE REFILLED! ✨', 'TAP A SNACK & DRAG COINS');
 }
 
 function openCheckoutModal() {
   const entries = Object.values(basket);
   if (!entries.length) return;
-  let totalInr = 0;
-  document.getElementById('modalOrderLines').innerHTML = entries.map(({ slot, qty }) => {
-    totalInr += slot.price * qty;
+  let subtotal = 0;
+  document.getElementById('modalOrderLines').innerHTML = entries.map(({ item, qty }) => {
+    subtotal += item.price * qty;
     return `<div style="display:flex; justify-content:space-between; padding:4px 0;">
-      <span>${slot.emoji} ${slot.name} × ${qty} (${slot.coins * qty} 🪙)</span>
-      <strong>₹${slot.price * qty}</strong>
+      <span>${item.emoji} ${item.name} × ${qty} (${item.coins * qty} 🪙)</span>
+      <strong>₹${item.price * qty}</strong>
     </div>`;
   }).join('');
-  document.getElementById('modalTotalInr').textContent = `₹${totalInr}`;
+  const delivery = getDeliveryFee(subtotal);
+  document.getElementById('modalDeliveryLine').textContent = delivery === 0 ? '₹0 (Bundled / Free)' : `₹${delivery}`;
+  document.getElementById('modalTotalInr').textContent = `₹${subtotal + delivery}`;
   document.getElementById('checkoutModal').classList.add('open');
 }
-
 function closeCheckoutModal() {
   document.getElementById('checkoutModal').classList.remove('open');
 }
-
 function confirmDemoOrder() {
   closeCheckoutModal();
   playSound('collect');
-  alert('🎉 Demo Order Approved!\n\nOnce you are happy with this vending machine demo, tell me and we will connect it directly alongside Butcher Mode in index.html!');
+  alert('🎉 Demo Order Complete!\n\nIf you love the Coin Box finger-drag + Adult/Children Mode flow, tell me and we will connect it right inside your live store alongside Butcher Mode!');
 }
 
-// Initial render
-renderMachineShelves();
-renderChute();
-renderBasketAndSummary();
-updateLcdAndHud();
+function renderAll() {
+  renderMachineShelves();
+  renderCoinBox();
+  renderChute();
+  renderBasketAndSummary();
+  updateLcd();
+}
+
+renderAll();
 </script>
 </body>
 </html>
