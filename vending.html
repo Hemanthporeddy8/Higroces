@@ -505,6 +505,9 @@
       <span class="live-pill">Grocery Hub Linked</span>
     </div>
     <div class="topbar-actions">
+      <button type="button" id="btnChangePin" class="btn-pill" style="display:none;" onclick="openPinSetupModal(true)">
+        🔑 Change PIN
+      </button>
       <button type="button" id="btnSoundToggle" class="btn-pill sound-on" onclick="toggleSound()">
         🔊 Sound ON
       </button>
@@ -528,18 +531,18 @@
 
 <div id="vendingAppRoot">
   <section class="mode-banner-wrap">
-    <div class="mode-banner" id="modeBanner">
+    <div class="mode-banner kids-theme" id="modeBanner">
       <div>
         <div class="mode-switch-group">
-          <button type="button" id="tabAdult" class="mode-tab active-adult" onclick="requestModeSwitch('adult')">
+          <button type="button" id="tabAdult" class="mode-tab" onclick="requestModeSwitch('adult')">
             🧑 Adult Mode
           </button>
-          <button type="button" id="tabKids" class="mode-tab" onclick="requestModeSwitch('kids')">
-            🧸 Children Mode <span id="lockBadge" style="display:none;">🔒</span>
+          <button type="button" id="tabKids" class="mode-tab active-kids" onclick="requestModeSwitch('kids')">
+            🧸 Children Mode <span id="lockBadge">🔒</span>
           </button>
         </div>
-        <div id="modeDescription" style="font-size:0.78rem; color:#C4EFE0; margin-top:7px;">
-          <strong>Adult Mode:</strong> Snacks, drinks + discreet sealed Hygiene Box essentials. Drag coins or tap Quick-Fill.
+        <div id="modeDescription" style="font-size:0.78rem; color:#E0E7FF; margin-top:7px;">
+          <strong>Children Mode Locked 🔒:</strong> Kid-safe treats only + limited to your Coin Box! Parents tap <strong>🧑 Adult Mode</strong> to unlock.
         </div>
       </div>
 
@@ -682,29 +685,63 @@
   </main>
 </div>
 
-<!-- PARENT PIN UNLOCK MODAL -->
+<!-- PARENT PIN MODAL (HIDDEN CUSTOM PIN + GROWN-UP FIRST SETUP) -->
 <div class="modal-backdrop" id="pinModal">
   <div class="modal-card">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3 style="font-size:1.1rem; font-weight:800; color:#4C1D95;">🔒 Parent Unlock Required</h3>
+      <h3 style="font-size:1.1rem; font-weight:800; color:#4C1D95;" id="pinModalTitle">🔒 Parent Unlock Required</h3>
       <button type="button" onclick="closePinModal()" style="border:none; background:#F0F4F2; width:30px; height:30px; border-radius:50%; cursor:pointer; font-weight:800;">✕</button>
     </div>
-    <p style="font-size:0.84rem; color:#5B6762; margin-top:8px; line-height:1.4;">
-      Children Mode is locked so kids stay safely inside kids treats &amp; coin limits. Enter Parent PIN to unlock.
-    </p>
-    <div style="background:#FFF8E6; border:1px solid #FDE68A; color:#92400E; font-size:0.78rem; font-weight:700; padding:7px 10px; border-radius:8px; margin-top:8px;">
-      Default Parent PIN: <strong>1234</strong>
+
+    <!-- Returning Parent: Enter Secret PIN (NEVER shown on screen) -->
+    <div id="pinVerifySection">
+      <p style="font-size:0.84rem; color:#5B6762; margin-top:8px; line-height:1.4;">
+        Children Mode is locked so kids stay safely inside kids treats &amp; coin limits. Enter your secret 4-digit Parent PIN to unlock.
+      </p>
+      <input type="password" inputmode="numeric" maxlength="4" id="pinInput" class="pin-input" placeholder="••••" onkeydown="if(event.key==='Enter') verifyParentPin()">
+      <div id="pinError" style="color:#DC2626; font-size:0.78rem; font-weight:700; min-height:18px; text-align:center;"></div>
+      <button type="button" onclick="verifyParentPin()" style="width:100%; background:#0C513F; color:white; border:none; border-radius:12px; padding:11px; font-family:'Outfit', sans-serif; font-weight:800; font-size:0.94rem; cursor:pointer; margin-top:6px;">
+        🔓 Unlock
+      </button>
+      <div style="text-align:center; margin-top:10px;">
+        <button type="button" onclick="switchToPinReset()" style="background:none; border:none; color:#4C1D95; font-size:0.76rem; font-weight:700; cursor:pointer; text-decoration:underline;">
+          Forgot / Reset Parent PIN?
+        </button>
+      </div>
     </div>
-    <input type="password" inputmode="numeric" maxlength="4" id="pinInput" class="pin-input" placeholder="••••" onkeydown="if(event.key==='Enter') verifyParentPin()">
-    <div id="pinError" style="color:#DC2626; font-size:0.78rem; font-weight:700; min-height:18px; text-align:center;"></div>
-    <button type="button" onclick="verifyParentPin()" style="width:100%; background:#0C513F; color:white; border:none; border-radius:12px; padding:11px; font-family:'Outfit', sans-serif; font-weight:800; font-size:0.94rem; cursor:pointer; margin-top:6px;">
-      🔓 Unlock
-    </button>
+
+    <!-- First-Time Setup or Reset: Grown-Up Math Gate + Create Secret PIN -->
+    <div id="pinSetupSection" style="display:none;">
+      <p style="font-size:0.84rem; color:#5B6762; margin-top:8px; line-height:1.4;">
+        Create your private 4-digit Parent PIN so only grown-ups can unlock Adult Mode, change coins, or check out.
+      </p>
+      <div id="adultGateBox" style="background:#F3F0FF; border:1px solid #DDD6FE; border-radius:10px; padding:10px; margin-top:10px;">
+        <div style="font-size:0.75rem; font-weight:800; color:#4C1D95;">Grown-Up Quick Check:</div>
+        <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+          <span id="adultGateQuestion" style="font-family:'DM Mono', monospace; font-weight:800; font-size:1rem; color:#1E1B4B;"></span>
+          <input type="number" id="adultGateAnswer" placeholder="?" style="width:90px; padding:7px 10px; border:1.5px solid #A78BFA; border-radius:8px; font-family:'DM Mono', monospace; font-weight:800; font-size:0.95rem; text-align:center; outline:none;" />
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+        <div>
+          <label style="font-size:0.72rem; font-weight:700; color:#5B6762;">New 4-Digit PIN</label>
+          <input type="password" inputmode="numeric" maxlength="4" id="newPinInput" class="pin-input" style="margin:4px 0; padding:9px; font-size:1.15rem;" placeholder="••••">
+        </div>
+        <div>
+          <label style="font-size:0.72rem; font-weight:700; color:#5B6762;">Confirm PIN</label>
+          <input type="password" inputmode="numeric" maxlength="4" id="confirmPinInput" class="pin-input" style="margin:4px 0; padding:9px; font-size:1.15rem;" placeholder="••••" onkeydown="if(event.key==='Enter') saveNewParentPin()">
+        </div>
+      </div>
+      <div id="pinSetupError" style="color:#DC2626; font-size:0.78rem; font-weight:700; min-height:18px; text-align:center;"></div>
+      <button type="button" onclick="saveNewParentPin()" style="width:100%; background:#0C513F; color:white; border:none; border-radius:12px; padding:11px; font-family:'Outfit', sans-serif; font-weight:800; font-size:0.94rem; cursor:pointer; margin-top:4px;">
+        🔐 Save Secret PIN &amp; Continue
+      </button>
+    </div>
   </div>
 </div>
 
 <script>
-const PARENT_PIN = '1234';
+const PARENT_PIN_STORAGE_KEY = 'amorelot_vending_parent_pin';
 
 // Row C is Adult Mode Discreet Hygiene Box (hidden in Kids Mode & controlled by Admin Hygiene Box toggle)
 const ADULT_SLOTS = [
@@ -808,7 +845,7 @@ function requestModeSwitch(targetMode) {
   applyMode(targetMode);
 }
 
-function applyMode(mode) {
+function applyMode(mode, playIntroSound = true) {
   currentMode = mode;
   selectedCode = '';
   pendingRowKey = '';
@@ -823,14 +860,15 @@ function applyMode(mode) {
   document.getElementById('tabKids').className = 'mode-tab' + (isKids ? ' active-kids' : '');
   document.getElementById('lockBadge').style.display = isKids ? 'inline' : 'none';
   document.getElementById('btnBackStore').classList.toggle('locked', isKids);
+  document.getElementById('btnChangePin').style.display = isKids ? 'none' : 'inline-flex';
   document.getElementById('marqueeLogo').textContent = isKids ? '🧸' : '⚡';
   document.getElementById('marqueeTitle').textContent = isKids ? 'AMORELOT VENDING • CHILDREN MODE 🔒' : 'AMORELOT VENDING • ADULT MODE';
   document.getElementById('modeDescription').innerHTML = isKids
-    ? '<strong>Children Mode Locked 🔒:</strong> Kid-safe treats only + strictly limited to the Coin Box! Tap 🧑 Adult Mode (PIN: <strong>1234</strong>) to unlock.'
+    ? '<strong>Children Mode Locked 🔒:</strong> Kid-safe treats only + limited to your Coin Box! Parents tap <strong>🧑 Adult Mode</strong> to unlock.'
     : '<strong>Adult Mode:</strong> Snacks, drinks' + (hygieneBoxEnabled ? ' + discreet sealed Hygiene Box essentials.' : '.') + ' Drag coins or tap Quick-Fill.';
   document.getElementById('btnQuickFill').style.display = isKids ? 'none' : 'block';
   document.getElementById('keyRowC').style.display = (!isKids && hygieneBoxEnabled) ? 'block' : 'none';
-  playSound('collect');
+  if (playIntroSound) playSound('collect');
   renderAll();
   updateLcd(isKids ? 'CHILDREN MODE ACTIVE 🔒' : 'ADULT MODE ACTIVE ⚡', 'TAP AN ITEM THEN DRAG COINS');
 }
@@ -844,26 +882,110 @@ function handleStoreExit(e) {
   return true;
 }
 
+let adultGateExpected = 0;
+
+function getSavedParentPin() {
+  try {
+    const p = localStorage.getItem(PARENT_PIN_STORAGE_KEY);
+    return (p && /^\d{4}$/.test(p)) ? p : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function generateAdultGate() {
+  const a = 12 + Math.floor(Math.random() * 8); // 12..19
+  const b = 4 + Math.floor(Math.random() * 6);  // 4..9
+  adultGateExpected = a * b;
+  document.getElementById('adultGateQuestion').textContent = `${a} × ${b} =`;
+  document.getElementById('adultGateAnswer').value = '';
+}
+
 function openPinModal(onUnlock) {
   pendingPinAction = onUnlock;
+  const savedPin = getSavedParentPin();
+  if (!savedPin) {
+    openPinSetupModal(false, onUnlock);
+    return;
+  }
+  document.getElementById('pinModalTitle').textContent = '🔒 Parent Unlock Required';
+  document.getElementById('pinVerifySection').style.display = 'block';
+  document.getElementById('pinSetupSection').style.display = 'none';
   document.getElementById('pinInput').value = '';
   document.getElementById('pinError').textContent = '';
   document.getElementById('pinModal').classList.add('open');
   setTimeout(() => document.getElementById('pinInput').focus(), 60);
 }
+
+function openPinSetupModal(skipGate = false, onComplete = null) {
+  pendingPinAction = onComplete;
+  document.getElementById('pinModalTitle').textContent = skipGate ? '🔑 Change Parent PIN' : '🛡️ Set Private Parent PIN';
+  document.getElementById('pinVerifySection').style.display = 'none';
+  document.getElementById('pinSetupSection').style.display = 'block';
+  document.getElementById('adultGateBox').style.display = skipGate ? 'none' : 'block';
+  if (!skipGate) generateAdultGate();
+  else adultGateExpected = null;
+  document.getElementById('newPinInput').value = '';
+  document.getElementById('confirmPinInput').value = '';
+  document.getElementById('pinSetupError').textContent = '';
+  document.getElementById('pinModal').classList.add('open');
+  setTimeout(() => {
+    const first = skipGate ? document.getElementById('newPinInput') : document.getElementById('adultGateAnswer');
+    if (first) first.focus();
+  }, 60);
+}
+
+function switchToPinReset() {
+  openPinSetupModal(false, pendingPinAction);
+}
+
 function closePinModal() {
   pendingPinAction = null;
   document.getElementById('pinModal').classList.remove('open');
 }
+
 function verifyParentPin() {
-  if (document.getElementById('pinInput').value.trim() !== PARENT_PIN) {
+  const entered = document.getElementById('pinInput').value.trim();
+  const saved = getSavedParentPin();
+  if (!saved || entered !== saved) {
     playSound('error');
-    document.getElementById('pinError').textContent = 'Wrong PIN! Default PIN is 1234.';
+    document.getElementById('pinError').textContent = 'Incorrect PIN. Please ask a parent.';
+    document.getElementById('pinInput').value = '';
     return;
   }
   const cb = pendingPinAction;
   closePinModal();
   if (cb) cb();
+}
+
+function saveNewParentPin() {
+  const errEl = document.getElementById('pinSetupError');
+  if (adultGateExpected !== null) {
+    const ans = parseInt(document.getElementById('adultGateAnswer').value.trim(), 10);
+    if (ans !== adultGateExpected) {
+      playSound('error');
+      errEl.textContent = 'Please solve the grown-up multiplication check correctly.';
+      return;
+    }
+  }
+  const p1 = document.getElementById('newPinInput').value.trim();
+  const p2 = document.getElementById('confirmPinInput').value.trim();
+  if (!/^\d{4}$/.test(p1)) {
+    playSound('error');
+    errEl.textContent = 'PIN must be exactly 4 numbers.';
+    return;
+  }
+  if (p1 !== p2) {
+    playSound('error');
+    errEl.textContent = 'Both PIN entries do not match.';
+    return;
+  }
+  try { localStorage.setItem(PARENT_PIN_STORAGE_KEY, p1); } catch (_) {}
+  playSound('collect');
+  const cb = pendingPinAction;
+  closePinModal();
+  if (cb) cb();
+  else updateLcd('SECRET PIN UPDATED 🔐', 'ONLY PARENTS CAN UNLOCK ADULT MODE');
 }
 
 function coilSvgMarkup() {
@@ -923,7 +1045,7 @@ function renderCoinBox() {
   document.getElementById('btnCoinReturn').disabled = insertedCoins <= 0 || isDispensing;
 
   if (boxCoins <= 0) {
-    tray.innerHTML = `<span style="font-size:0.72rem; color:#FCD34D; text-align:center;">Coin Box empty! ${currentMode === 'kids' ? 'Ask Mom/Dad (PIN 1234)' : 'Tap Load Coin Box above'}</span>`;
+    tray.innerHTML = `<span style="font-size:0.72rem; color:#FCD34D; text-align:center;">Coin Box empty! ${currentMode === 'kids' ? 'Ask Mom/Dad to load coins!' : 'Tap Load Coin Box above'}</span>`;
     return;
   }
   const visibleCount = Math.min(boxCoins, 12);
@@ -1341,7 +1463,7 @@ async function initVendingHub() {
   } catch (e) {
     console.warn('Vending sync error:', e);
   }
-  applyMode('adult');
+  applyMode('kids', false);
 }
 
 initVendingHub();
