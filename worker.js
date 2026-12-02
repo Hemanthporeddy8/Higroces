@@ -1425,6 +1425,8 @@ export default {
           const settings = {
             feature_fresh_tmrw: false,
             feature_subscriptions: false,
+            feature_vending_machine: true,
+            feature_vending_hygiene_box: true,
             store_is_online: isOnline,
             admin_session_hours: 4,
             dark_store_name: "Amorelot Central Hub",
@@ -1435,6 +1437,8 @@ export default {
           (rows.results || []).forEach(r => {
             if (r.key === 'feature_fresh_tmrw') settings.feature_fresh_tmrw = r.value === '1';
             if (r.key === 'feature_subscriptions') settings.feature_subscriptions = r.value === '1';
+            if (r.key === 'feature_vending_machine') settings.feature_vending_machine = r.value === '1';
+            if (r.key === 'feature_vending_hygiene_box') settings.feature_vending_hygiene_box = r.value === '1';
             if (r.key === 'admin_session_hours') settings.admin_session_hours = parseFloat(r.value) || 4;
             if (r.key === 'dark_store_name' && r.value) settings.dark_store_name = r.value;
             if (r.key === 'dark_store_lat' && r.value) settings.dark_store_lat = r.value;
@@ -1469,6 +1473,14 @@ export default {
           if (body.feature_subscriptions !== undefined) {
             await env.DB.prepare("INSERT INTO system_settings (key, value) VALUES ('feature_subscriptions', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
               .bind(body.feature_subscriptions ? '1' : '0').run();
+          }
+          if (body.feature_vending_machine !== undefined) {
+            await env.DB.prepare("INSERT INTO system_settings (key, value) VALUES ('feature_vending_machine', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+              .bind(body.feature_vending_machine ? '1' : '0').run();
+          }
+          if (body.feature_vending_hygiene_box !== undefined) {
+            await env.DB.prepare("INSERT INTO system_settings (key, value) VALUES ('feature_vending_hygiene_box', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+              .bind(body.feature_vending_hygiene_box ? '1' : '0').run();
           }
           if (body.dark_store_name !== undefined) {
             await env.DB.prepare("INSERT INTO system_settings (key, value) VALUES ('dark_store_name', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")

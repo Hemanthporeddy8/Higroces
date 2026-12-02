@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amorelot Snack &amp; Care Vending — 2D Interactive Machine</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@400;500;600;700;800&family=DM+Mono:wght@500;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0C513F">
+<style>
+  :root {
+    --brand-primary: #0C513F;
+    --brand-dark: #073327;
+    --brand-accent: #FF5E2B;
+    --gold: #FFB703;
+    --bg-page: #F2F5F3;
+    --lcd-bg: #081C15;
+    --lcd-glow: #38F29A;
+    --text-dark: #1C2220;
+    --text-muted: #5B6762;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg-page);
+    color: var(--text-dark);
+    min-height: 100vh;
+    padding-bottom: 52px;
+  }
+
+  .topbar {
+    background: #FFFFFF;
+    border-bottom: 1px solid #DCE4E0;
+    padding: 11px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+  }
+  .topbar-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand-left { display: flex; align-items: center; gap: 9px; }
+  .brand-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 1.3rem;
+    color: var(--brand-primary);
+  }
+  .live-pill {
+    background: #E8F5EE;
+    color: var(--brand-primary);
+    border: 1px solid #A3D9BE;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn-pill {
+    background: #F4F7F5;
+    border: 1px solid #D5E0DA;
+    color: var(--text-dark);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-pill:hover { background: #E7EFEA; }
+  .btn-pill.sound-on { background: #E8F5EE; border-color: #A3D9BE; color: var(--brand-primary); }
+  .btn-pill.locked { opacity: 0.55; }
+
+  .disabled-notice {
+    max-width: 560px;
+    margin: 48px auto;
+    background: #FFFFFF;
+    border: 1px solid #DCE4E0;
+    border-radius: 20px;
+    padding: 28px 24px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(12, 81, 63, 0.08);
+  }
+
+  .mode-banner-wrap {
+    max-width: 1220px;
+    margin: 14px auto 0;
+    padding: 0 16px;
+  }
+  .mode-banner {
+    background: linear-gradient(135deg, #0C513F 0%, #083328 100%);
+    color: #FFFFFF;
+    border-radius: 16px;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    box-shadow: 0 8px 24px rgba(12, 81, 63, 0.14);
+  }
+  .mode-banner.kids-theme {
+    background: linear-gradient(135deg, #4C1D95 0%, #1E3A8A 100%);
+    box-shadow: 0 8px 24px rgba(76, 29, 149, 0.22);
+  }
+  .mode-switch-group {
+    display: flex;
+    background: rgba(0, 0, 0, 0.28);
+    padding: 4px;
+    border-radius: 12px;
+    gap: 4px;
+  }
+  .mode-tab {
+    border: none;
+    background: transparent;
+    color: #D1E7DF;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mode-tab.active-adult { background: #FFFFFF; color: #0C513F; }
+  .mode-tab.active-kids { background: var(--gold); color: #211500; }
+
+  .budget-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .budget-chip {
+    background: rgba(255, 255, 255, 0.13);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .budget-chip.active { background: var(--gold); color: #1F1500; border-color: #FFD166; }
+
+  .main-grid {
+    max-width: 1220px;
+    margin: 16px auto 0;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(300px, 0.72fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .machine-cabinet {
+    background: linear-gradient(180deg, #12614B 0%, #0A3E30 100%);
+    border: 4px solid #06281F;
+    border-radius: 28px;
+    padding: 16px 16px 20px;
+    box-shadow: 0 22px 45px rgba(7, 41, 31, 0.26), inset 0 2px 0 rgba(255, 255, 255, 0.2);
+  }
+  .machine-cabinet.kids-cabinet {
+    background: linear-gradient(180deg, #5B21B6 0%, #312E81 100%);
+    border-color: #1E1B4B;
+  }
+
+  .machine-marquee {
+    background: rgba(4, 18, 14, 0.78);
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .marquee-brand { display: flex; align-items: center; gap: 10px; }
+  .marquee-logo {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #FF5E2B, #FFB703);
+    display: grid; place-items: center; font-size: 1.2rem;
+  }
+  .marquee-text { color: #FFFFFF; font-weight: 800; font-size: 1rem; letter-spacing: 0.03em; }
+  .marquee-sub { font-size: 0.7rem; color: #A7F3D0; font-weight: 600; }
+  .coin-wallet-badge {
+    background: #061A14;
+    border: 1.5px solid var(--gold);
+    border-radius: 12px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #FFE49E;
+    font-family: 'DM Mono', monospace;
+    font-weight: 700;
+    font-size: 0.86rem;
+  }
+
+  .machine-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 252px;
+    gap: 14px;
+    align-items: stretch;
+  }
+  @media (max-width: 760px) { .machine-body { grid-template-columns: 1fr; } }
+
+  .glass-bay {
+    background: linear-gradient(180deg, #0D201B 0%, #112A23 100%);
+    border: 4px solid #051B15;
+    border-radius: 18px;
+    padding: 14px 12px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55);
+  }
+  .kids-cabinet .glass-bay {
+    background: linear-gradient(180deg, #1E1B4B 0%, #172554 100%);
+    border-color: #0F172A;
+  }
+  .glass-bay::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 26%, transparent 27%, transparent 58%, rgba(255,255,255,0.04) 59%, transparent 72%);
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  .shelf-header {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #A7F3D0;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .shelf-header.hygiene {
+    color: #FDE68A;
+  }
+
+  .shelf-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 5px solid #26483E;
+    box-shadow: 0 3px 0 #071914;
+    position: relative;
+    z-index: 2;
+  }
+  .kids-cabinet .shelf-row { border-bottom-color: #3B387A; }
+  .shelf-row:last-child { margin-bottom: 0; }
+
+  .slot-cell {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1.5px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 8px 5px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    user-select: none;
+  }
+  .slot-cell:hover { background: rgba(56, 242, 154, 0.12); border-color: rgba(56, 242, 154, 0.5); transform: translateY(-2px); }
+  .slot-cell.selected {
+    background: rgba(255, 183, 3, 0.2);
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(255, 183, 3, 0.35), 0 0 16px rgba(255, 183, 3, 0.25);
+  }
+  .slot-cell.sold-out { opacity: 0.45; cursor: not-allowed; }
+  .slot-cell.sold-out:hover { transform: none; }
+
+  .slot-code {
+    position: absolute; top: 5px; left: 6px;
+    background: #061510; color: #9EE9CB;
+    font-family: 'DM Mono', monospace; font-size: 0.64rem; font-weight: 700;
+    padding: 1px 5px; border-radius: 4px; border: 1px solid #235847;
+  }
+  .slot-stock { position: absolute; top: 5px; right: 5px; font-size: 0.6rem; font-weight: 700; color: #A7C4B8; }
+  .snack-stage {
+    height: 70px; width: 100%;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; margin-top: 12px;
+  }
+  .coil-svg {
+    position: absolute; width: 54px; height: 54px; opacity: 0.55;
+    transition: transform 0.65s cubic-bezier(0.35, 0.1, 0.25, 1); z-index: 1;
+  }
+  .slot-cell.spinning .coil-svg { transform: rotate(360deg) scale(1.1); opacity: 0.95; }
+  .snack-art {
+    position: relative; z-index: 2;
+    width: 50px; height: 58px; border-radius: 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 6px 10px rgba(0, 0, 0, 0.45);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+  }
+  .snack-emoji { font-size: 1.7rem; line-height: 1; }
+  .snack-mini-label {
+    font-size: 0.52rem; font-weight: 800; color: #FFFFFF; text-transform: uppercase;
+    margin-top: 3px; text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+    max-width: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .snack-name {
+    color: #F2FAF6; font-size: 0.7rem; font-weight: 700; text-align: center;
+    margin-top: 4px; line-height: 1.15; min-height: 24px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .price-tag {
+    margin-top: 4px; background: #071913; border: 1px solid #2A5B4B;
+    border-radius: 6px; padding: 2px 6px;
+    display: flex; align-items: center; gap: 5px;
+    font-family: 'DM Mono', monospace; font-size: 0.65rem; font-weight: 700;
+  }
+  .tag-coins { color: #FFD166; }
+  .tag-inr { color: #9CC7B7; font-weight: 500; }
+  .soldout-ribbon {
+    position: absolute; inset: auto 6px 32px 6px;
+    background: #C81E1E; color: #FFFFFF;
+    font-size: 0.62rem; font-weight: 800; text-align: center;
+    padding: 3px 0; border-radius: 4px; transform: rotate(-8deg); z-index: 5;
+  }
+
+  .control-panel {
+    background: #0B251D; border: 2px solid #1C4E3F; border-radius: 18px;
+    padding: 12px; display: flex; flex-direction: column; gap: 10px; color: #FFFFFF;
+  }
+  .kids-cabinet .control-panel { background: #17153B; border-color: #4338CA; }
+
+  .lcd-screen {
+    background: var(--lcd-bg); border: 2px solid #215745; border-radius: 10px;
+    padding: 9px 10px; min-height: 74px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .lcd-top { font-family: 'DM Mono', monospace; font-size: 0.66rem; color: #69C99B; display: flex; justify-content: space-between; }
+  .lcd-main { font-family: 'DM Mono', monospace; font-size: 0.82rem; font-weight: 700; color: var(--lcd-glow); margin-top: 4px; line-height: 1.25; }
+  .lcd-sub { font-family: 'DM Mono', monospace; font-size: 0.69rem; color: #FFE082; margin-top: 3px; }
+
+  .keypad-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .key-btn {
+    background: #173B30; color: #E7F7F0; border: 1px solid #2C6755; border-bottom: 3px solid #091E17;
+    border-radius: 8px; padding: 7px 0; font-family: 'DM Mono', monospace; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+  }
+  .key-btn:active { transform: translateY(2px); border-bottom-width: 1px; }
+  .key-btn.row-key { background: #1B3644; border-color: #366983; color: #B6E3FA; }
+  .key-btn.clr-key { background: #4B1D1D; border-color: #7D3333; color: #FFD2D2; font-size: 0.7rem; }
+
+  .coin-acceptor {
+    background: linear-gradient(180deg, #102B23 0%, #071813 100%);
+    border: 2px solid #2C6755; border-radius: 14px; padding: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; transition: all 0.2s ease;
+  }
+  .coin-acceptor.drag-target-active {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, #2B2407 0%, #141002 100%);
+    box-shadow: 0 0 20px rgba(255, 183, 3, 0.55); transform: scale(1.02);
+  }
+  .coin-acceptor.drag-hover { border-color: #38F29A; box-shadow: 0 0 24px rgba(56, 242, 154, 0.75); }
+  .coin-slot-plate {
+    width: 44px; height: 48px; background: linear-gradient(145deg, #52635D, #27332F);
+    border: 2px solid #798D86; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0;
+  }
+  .coin-slit { width: 10px; height: 32px; background: #020504; border-radius: 5px; border: 1.5px solid #9EB3AC; }
+  .coin-acceptor.drag-target-active .coin-slit { border-color: var(--gold); box-shadow: 0 0 10px var(--gold); }
+  .coin-return-btn {
+    margin-top: 5px; background: #33413C; color: #E5EFEA; border: 1px solid #667C74;
+    border-radius: 6px; padding: 3px 8px; font-family: 'DM Mono', monospace; font-size: 0.65rem; font-weight: 700; cursor: pointer;
+  }
+  .coin-return-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .coin-box {
+    background: linear-gradient(180deg, #4B2E17 0%, #2D1A0B 100%);
+    border: 2.5px solid #7C512D; border-radius: 14px; padding: 10px;
+    box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.55);
+  }
+  .coin-box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.72rem; font-weight: 800; color: #FAD89A; }
+  .coin-tray {
+    display: flex; flex-wrap: wrap; gap: 7px; min-height: 52px; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, 0.26); border-radius: 10px; padding: 8px;
+  }
+  .physical-coin {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 28%, #FFF3B0 0%, #FFB703 45%, #B86E00 100%);
+    border: 2.5px solid #FFE28A;
+    box-shadow: 0 4px 0 #7E4B00, 0 6px 10px rgba(0, 0, 0, 0.45);
+    color: #4A2B00; font-family: 'DM Mono', monospace; font-weight: 800; font-size: 0.72rem;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+    cursor: grab; user-select: none; touch-action: none;
+  }
+  .physical-coin.dragging-source { opacity: 0.28; transform: scale(0.9); }
+  .coin-drag-ghost {
+    position: fixed; z-index: 9999; pointer-events: none; width: 50px; height: 50px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 28%, #FFF6C4 0%, #FFB703 45%, #B86E00 100%);
+    border: 3px solid #FFF2B2; box-shadow: 0 14px 24px rgba(0, 0, 0, 0.5);
+    color: #4A2B00; font-family: 'DM Mono', monospace; font-weight: 800; font-size: 0.78rem;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+  .coin-drag-ghost.swallow { transition: transform 0.2s ease, opacity 0.2s ease; transform: translate(-50%, -50%) scaleX(0.15) scaleY(0.95); opacity: 0; }
+
+  .action-buttons-row { display: flex; flex-direction: column; gap: 7px; }
+  .btn-dispense {
+    width: 100%; background: linear-gradient(180deg, #32D583 0%, #12B76A 100%); color: #052214;
+    border: none; border-bottom: 4px solid #096C3E; border-radius: 12px; padding: 11px 10px;
+    font-family: 'Outfit', sans-serif; font-size: 0.9rem; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-dispense:disabled { background: #2C4A3F; border-bottom-color: #1A2F27; color: #84A699; cursor: not-allowed; }
+  .btn-quick-fill {
+    width: 100%; background: rgba(255, 183, 3, 0.16); color: #FFE082;
+    border: 1px dashed rgba(255, 183, 3, 0.55); border-radius: 9px; padding: 7px 10px;
+    font-family: 'Outfit', sans-serif; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+  }
+  .btn-quick-fill:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .pickup-chute {
+    margin-top: 14px; background: #061712; border: 3px solid #04100C; border-radius: 16px;
+    padding: 12px 14px; min-height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    box-shadow: inset 0 10px 22px rgba(0, 0, 0, 0.75);
+  }
+  .pickup-chute.has-items { border-color: var(--gold); box-shadow: inset 0 10px 22px rgba(0, 0, 0, 0.75), 0 0 18px rgba(255, 183, 3, 0.35); }
+  .chute-flap-label { font-family: 'DM Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #567B6E; letter-spacing: 0.12em; text-transform: uppercase; }
+  .chute-items { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; flex: 1; }
+  .dropped-snack-pill {
+    background: #15392D; border: 2px solid var(--gold); color: #FFFFFF; border-radius: 12px;
+    padding: 6px 11px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    animation: dropBounce 0.45s cubic-bezier(0.22, 1.25, 0.36, 1);
+  }
+  @keyframes dropBounce {
+    0% { transform: translateY(-48px) scale(0.8); opacity: 0; }
+    65% { transform: translateY(6px) scale(1.06); opacity: 1; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .btn-collect-all {
+    background: var(--gold); color: #211600; border: none; padding: 9px 13px; border-radius: 10px;
+    font-family: 'Outfit', sans-serif; font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+
+  .flying-snack { position: fixed; z-index: 9998; pointer-events: none; transition: transform 0.56s cubic-bezier(0.42, 0, 0.65, 1), opacity 0.56s ease; }
+
+  .side-stack { display: flex; flex-direction: column; gap: 14px; }
+  .panel-card { background: #FFFFFF; border: 1px solid #DCE4E0; border-radius: 18px; padding: 15px; box-shadow: 0 6px 20px rgba(12, 81, 63, 0.05); }
+  .panel-title { font-size: 0.98rem; font-weight: 800; color: var(--text-dark); display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .tray-list { display: flex; flex-direction: column; gap: 8px; max-height: 270px; overflow-y: auto; }
+  .tray-empty { background: #F6F9F7; border: 1.5px dashed #CEDAD4; border-radius: 12px; padding: 16px 12px; text-align: center; color: var(--text-muted); font-size: 0.82rem; line-height: 1.45; }
+  .tray-item { background: #F7FAF8; border: 1px solid #E1EAE5; border-radius: 12px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tray-qty-btn { width: 24px; height: 24px; border-radius: 6px; border: 1px solid #C8D6CF; background: #FFFFFF; font-weight: 800; cursor: pointer; }
+  .hygiene-badge {
+    display: inline-block; margin-top: 2px; background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;
+    font-size: 0.66rem; font-weight: 800; padding: 1px 6px; border-radius: 6px;
+  }
+  .hygiene-box-banner {
+    margin-top: 10px; background: #FFFBEB; border: 1.5px solid #FCD34D; border-radius: 12px;
+    padding: 10px 11px; font-size: 0.77rem; color: #78350F; line-height: 1.4;
+  }
+  .summary-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid #E3EBE7; display: flex; flex-direction: column; gap: 5px; font-size: 0.84rem; }
+  .summary-row { display: flex; justify-content: space-between; align-items: center; }
+  .summary-total { font-size: 1.04rem; font-weight: 800; color: var(--brand-primary); margin-top: 4px; }
+  .btn-checkout {
+    margin-top: 11px; width: 100%; background: var(--brand-accent); color: #FFFFFF; border: none;
+    border-radius: 12px; padding: 12px; font-family: 'Outfit', sans-serif; font-size: 0.92rem; font-weight: 800; cursor: pointer;
+  }
+  .btn-checkout:disabled { background: #CBD5D0; cursor: not-allowed; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(8, 25, 20, 0.65); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 250;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card { background: #FFFFFF; border-radius: 20px; max-width: 420px; width: 100%; padding: 22px; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28); }
+  .pin-input {
+    width: 100%; padding: 12px; font-family: 'DM Mono', monospace; font-size: 1.4rem;
+    text-align: center; letter-spacing: 0.45em; border: 2px solid #C5D6CE; border-radius: 12px; margin: 10px 0; outline: none;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-left">
+      <span style="font-size:1.5rem;">🎰</span>
+      <span class="brand-title">Amorelot Snack &amp; Care Vending</span>
+      <span class="live-pill">Grocery Hub Linked</span>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="btnSoundToggle" class="btn-pill sound-on" onclick="toggleSound()">
+        🔊 Sound ON
+      </button>
+      <a href="/index.html" id="btnBackStore" class="btn-pill" onclick="return handleStoreExit(event)">
+        🛒 Back to Store
+      </a>
+    </div>
+  </div>
+</header>
+
+<div id="vendingDisabledScreen" class="disabled-notice" style="display:none;">
+  <div style="font-size:2.8rem; margin-bottom:8px;">🛑</div>
+  <h2 style="font-size:1.25rem; color:#0C513F; font-weight:800;">Vending Machine Temporarily Paused</h2>
+  <p style="font-size:0.88rem; color:#5B6762; margin-top:8px; line-height:1.5;">
+    The store admin has currently turned OFF the Virtual Vending Machine. You can still shop all snacks, groceries, and butcher cuts directly from the main store!
+  </p>
+  <a href="/index.html" style="display:inline-block; margin-top:16px; background:#0C513F; color:white; text-decoration:none; padding:10px 20px; border-radius:10px; font-weight:800;">
+    🛒 Return to Main Store
+  </a>
+</div>
+
+<div id="vendingAppRoot">
+  <section class="mode-banner-wrap">
+    <div class="mode-banner" id="modeBanner">
+      <div>
+        <div class="mode-switch-group">
+          <button type="button" id="tabAdult" class="mode-tab active-adult" onclick="requestModeSwitch('adult')">
+            🧑 Adult Mode
+          </button>
+          <button type="button" id="tabKids" class="mode-tab" onclick="requestModeSwitch('kids')">
+            🧸 Children Mode <span id="lockBadge" style="display:none;">🔒</span>
+          </button>
+        </div>
+        <div id="modeDescription" style="font-size:0.78rem; color:#C4EFE0; margin-top:7px;">
+          <strong>Adult Mode:</strong> Snacks, drinks + discreet sealed Hygiene Box essentials. Drag coins or tap Quick-Fill.
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:0.7rem; font-weight:800; color:#FFE082; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.04em;">
+          🪙 Set Coin Allowance (1 Coin = ₹10):
+        </div>
+        <div class="budget-row" id="budgetButtons">
+          <button type="button" class="budget-chip" onclick="loadCoinBox(6, this)">6 Coins (₹60)</button>
+          <button type="button" class="budget-chip active" onclick="loadCoinBox(10, this)">10 Coins (₹100)</button>
+          <button type="button" class="budget-chip" onclick="loadCoinBox(15, this)">15 Coins (₹150)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="main-grid">
+    <section class="machine-cabinet" id="machineCabinet">
+      <div class="machine-marquee">
+        <div class="marquee-brand">
+          <div class="marquee-logo" id="marqueeLogo">⚡</div>
+          <div>
+            <div class="marquee-text" id="marqueeTitle">AMORELOT VENDING • ADULT MODE</div>
+            <div class="marquee-sub" id="marqueeSub">Fulfilled by nearest Grocery / All-in-One Hub</div>
+          </div>
+        </div>
+        <div class="coin-wallet-badge">
+          <span>🪙</span>
+          <span id="headerCoinsLabel">Box: 10 • In Slot: 0</span>
+        </div>
+      </div>
+
+      <div class="machine-body">
+        <div class="glass-bay" id="glassBay"></div>
+
+        <aside class="control-panel">
+          <div class="lcd-screen">
+            <div class="lcd-top">
+              <span>SLOT: <strong id="lcdCode">--</strong></span>
+              <span id="lcdCredit">INSERTED: 0 🪙</span>
+            </div>
+            <div class="lcd-main" id="lcdMain">1. TAP AN ITEM • 2. DRAG COINS</div>
+            <div class="lcd-sub" id="lcdSub">Pick gold coin below &amp; slide into slot!</div>
+          </div>
+
+          <div class="keypad-grid">
+            <button type="button" class="key-btn row-key" onclick="pressKey('A')">A</button>
+            <button type="button" class="key-btn row-key" onclick="pressKey('B')">B</button>
+            <button type="button" class="key-btn row-key" id="keyRowC" onclick="pressKey('C')">C</button>
+            <button type="button" class="key-btn clr-key" onclick="clearSelection()">CLR</button>
+
+            <button type="button" class="key-btn" onclick="pressKey('1')">1</button>
+            <button type="button" class="key-btn" onclick="pressKey('2')">2</button>
+            <button type="button" class="key-btn" onclick="pressKey('3')">3</button>
+            <button type="button" class="key-btn" onclick="pressKey('4')">4</button>
+          </div>
+
+          <div class="coin-acceptor" id="coinAcceptor">
+            <div style="flex:1;">
+              <div style="font-size:0.72rem; font-weight:800; color:#FFE082;">
+                ⬆️ COIN SLOT (<span id="insertedCountNum">0</span> 🪙 IN)
+              </div>
+              <div style="font-size:0.66rem; color:#A3C9BA; margin-top:2px;">Drag gold coins here!</div>
+              <button type="button" id="btnCoinReturn" class="coin-return-btn" onclick="returnInsertedCoins()" disabled>
+                ↩️ Coin Return
+              </button>
+            </div>
+            <div class="coin-slot-plate" title="Drop Coin Here">
+              <div class="coin-slit"></div>
+            </div>
+          </div>
+
+          <div class="coin-box">
+            <div class="coin-box-header">
+              <span>🧰 YOUR COIN BOX</span>
+              <span id="boxCountLabel" style="font-family:'DM Mono', monospace; color:#FFD166;">10 coins</span>
+            </div>
+            <div class="coin-tray" id="coinTray"></div>
+          </div>
+
+          <div class="action-buttons-row">
+            <button type="button" id="btnDispense" class="btn-dispense" onclick="dispenseSelected()" disabled>
+              <span>⬇️</span> DROP ITEM
+            </button>
+            <button type="button" id="btnQuickFill" class="btn-quick-fill" onclick="quickFillForSelected()">
+              ⚡ Adult Quick-Fill Coins
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <div class="pickup-chute" id="pickupChute">
+        <div class="chute-items" id="chuteItems">
+          <span class="chute-flap-label">▼ PUSH FLAP • VENDED ITEMS DROP HERE ▼</span>
+        </div>
+        <button type="button" id="btnCollectAll" class="btn-collect-all" style="display:none;" onclick="collectAllFromChute()">
+          ✋ Collect to Basket
+        </button>
+      </div>
+    </section>
+
+    <aside class="side-stack">
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>🧺 Vending Basket</span>
+          <span style="font-size:0.76rem; color:#0C513F; background:#E7F4EE; padding:3px 9px; border-radius:999px;" id="basketCountBadge">0 items</span>
+        </div>
+
+        <div class="tray-list" id="trayList">
+          <div class="tray-empty">
+            <strong>Basket is empty!</strong><br>
+            Tap any item, drag Gold Coins into the Coin Slot, press <strong>DROP ITEM</strong>, then collect from the flap below.
+          </div>
+        </div>
+
+        <div id="hygieneBoxNotice" class="hygiene-box-banner" style="display:none;">
+          <strong>📦 Sealed "Hygiene Box" Active:</strong><br>
+          Row C items go inside a plain opaque sealed <strong>Hygiene Box</strong> labeled only with your <strong>#OrderID &amp; Flat No.</strong> — nobody else sees what is inside.
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-row">
+            <span style="color:#5B6762;">Items Subtotal</span>
+            <strong id="summarySubtotal">₹0</strong>
+          </div>
+          <div class="summary-row">
+            <span style="color:#5B6762;">Store Routing</span>
+            <strong style="color:#0C513F; font-size:0.78rem;">Grocery / Super Hub</strong>
+          </div>
+        </div>
+
+        <button type="button" id="btnSendToCart" class="btn-checkout" disabled onclick="sendVendingToMainCart()">
+          🛒 Add to Main Basket &amp; Checkout (₹0)
+        </button>
+        <p style="font-size:0.72rem; color:#5B6762; margin-top:8px; text-align:center; line-height:1.35;">
+          Vended items sync directly into your main Amorelot cart (bundle with groceries/meat or checkout standalone).
+        </p>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- PARENT PIN UNLOCK MODAL -->
+<div class="modal-backdrop" id="pinModal">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="font-size:1.1rem; font-weight:800; color:#4C1D95;">🔒 Parent Unlock Required</h3>
+      <button type="button" onclick="closePinModal()" style="border:none; background:#F0F4F2; width:30px; height:30px; border-radius:50%; cursor:pointer; font-weight:800;">✕</button>
+    </div>
+    <p style="font-size:0.84rem; color:#5B6762; margin-top:8px; line-height:1.4;">
+      Children Mode is locked so kids stay safely inside kids treats &amp; coin limits. Enter Parent PIN to unlock.
+    </p>
+    <div style="background:#FFF8E6; border:1px solid #FDE68A; color:#92400E; font-size:0.78rem; font-weight:700; padding:7px 10px; border-radius:8px; margin-top:8px;">
+      Default Parent PIN: <strong>1234</strong>
+    </div>
+    <input type="password" inputmode="numeric" maxlength="4" id="pinInput" class="pin-input" placeholder="••••" onkeydown="if(event.key==='Enter') verifyParentPin()">
+    <div id="pinError" style="color:#DC2626; font-size:0.78rem; font-weight:700; min-height:18px; text-align:center;"></div>
+    <button type="button" onclick="verifyParentPin()" style="width:100%; background:#0C513F; color:white; border:none; border-radius:12px; padding:11px; font-family:'Outfit', sans-serif; font-weight:800; font-size:0.94rem; cursor:pointer; margin-top:6px;">
+      🔓 Unlock
+    </button>
+  </div>
+</div>
+
+<script>
+const PARENT_PIN = '1234';
+
+// Row C is Adult Mode Discreet Hygiene Box (hidden in Kids Mode & controlled by Admin Hygiene Box toggle)
+const ADULT_SLOTS = [
+  { code: 'A1', row: 'A', catalogId: 'lays', name: "Lay's Classic", short: "LAY'S", emoji: '🍟', unit: '26g', price: 20, coins: 2, stock: 5, bg: 'linear-gradient(145deg, #F59E0B, #D97706)' },
+  { code: 'A2', row: 'A', catalogId: 'makhana', name: 'Roasted Makhana', short: 'MAKHANA', emoji: '🥜', unit: '40g', price: 40, coins: 4, stock: 5, bg: 'linear-gradient(145deg, #D97706, #92400E)' },
+  { code: 'A3', row: 'A', catalogId: 'kurkure', name: 'Kurkure Masala', short: 'KURKURE', emoji: '🌶️', unit: '45g', price: 20, coins: 2, stock: 5, bg: 'linear-gradient(145deg, #EF4444, #B91C1C)' },
+  { code: 'A4', row: 'A', catalogId: 'protein_bar', name: 'Protein Bar', short: 'PROTEIN', emoji: '💪', unit: '50g', price: 50, coins: 5, stock: 4, bg: 'linear-gradient(145deg, #0F766E, #115E59)' },
+
+  { code: 'B1', row: 'B', catalogId: 'cold_coffee', name: 'Cold Coffee', short: 'COFFEE', emoji: '🧋', unit: '250ml', price: 50, coins: 5, stock: 5, bg: 'linear-gradient(145deg, #78350F, #451A03)' },
+  { code: 'B2', row: 'B', catalogId: 'energy_drink', name: 'Energy Boost', short: 'ENERGY', emoji: '⚡', unit: '250ml', price: 60, coins: 6, stock: 4, bg: 'linear-gradient(145deg, #1D4ED8, #1E3A8A)' },
+  { code: 'B3', row: 'B', catalogId: 'pepsi', name: 'Pepsi (500ml)', short: 'PEPSI', emoji: '🥤', unit: '500ml', price: 40, coins: 4, stock: 5, bg: 'linear-gradient(145deg, #1F2937, #030712)' },
+  { code: 'B4', row: 'B', catalogId: 'maggi', name: 'Maggi (4 Pack)', short: 'MAGGI', emoji: '🍜', unit: '4 × 70g', price: 60, coins: 6, stock: 4, bg: 'linear-gradient(145deg, #EAB308, #A16207)' },
+
+  { code: 'C1', row: 'C', catalogId: 'hyg_pads', name: 'Sanitary Pads (8s)', short: 'PADS', emoji: '📦', unit: 'Hygiene Box', price: 50, coins: 5, stock: 6, isHygieneBox: true, bg: 'linear-gradient(145deg, #BE185D, #831843)' },
+  { code: 'C2', row: 'C', catalogId: 'hyg_condoms', name: 'Protection (3 Pack)', short: 'PACK 3S', emoji: '📦', unit: 'Hygiene Box', price: 50, coins: 5, stock: 6, isHygieneBox: true, bg: 'linear-gradient(145deg, #334155, #0F172A)' },
+  { code: 'C3', row: 'C', catalogId: 'hyg_ors', name: 'Electral ORS + Wipes', short: 'ORS CARE', emoji: '💧', unit: 'Hygiene Box', price: 30, coins: 3, stock: 6, isHygieneBox: true, bg: 'linear-gradient(145deg, #0284C7, #0369A1)' },
+  { code: 'C4', row: 'C', catalogId: 'hyg_balm', name: 'Pain Balm + Bandage', short: 'BALM KIT', emoji: '🩹', unit: 'Hygiene Box', price: 40, coins: 4, stock: 6, isHygieneBox: true, bg: 'linear-gradient(145deg, #059669, #065F46)' }
+];
+
+const KIDS_SLOTS = [
+  { code: 'A1', row: 'A', catalogId: 'lays', name: "Lay's Classic", short: "LAY'S", emoji: '🍟', unit: '26g', price: 20, coins: 2, stock: 5, bg: 'linear-gradient(145deg, #F59E0B, #D97706)' },
+  { code: 'A2', row: 'A', catalogId: 'parle_g', name: 'Parle-G Gold', short: 'PARLE-G', emoji: '🍪', unit: 'Big Pack', price: 30, coins: 3, stock: 5, bg: 'linear-gradient(145deg, #FBBF24, #B45309)' },
+  { code: 'A3', row: 'A', catalogId: 'oreo', name: 'Oreo Choco', short: 'OREO', emoji: '⚫', unit: '120g', price: 30, coins: 3, stock: 4, bg: 'linear-gradient(145deg, #2563EB, #1E3A8A)' },
+  { code: 'A4', row: 'A', catalogId: 'kurkure', name: 'Kurkure', short: 'KURKURE', emoji: '🌶️', unit: '45g', price: 20, coins: 2, stock: 5, bg: 'linear-gradient(145deg, #EF4444, #B91C1C)' },
+
+  { code: 'B1', row: 'B', catalogId: 'dairy_milk', name: 'Dairy Milk', short: 'DAIRY', emoji: '🍫', unit: '50g', price: 20, coins: 2, stock: 6, bg: 'linear-gradient(145deg, #7C3AED, #4C1D95)' },
+  { code: 'B2', row: 'B', catalogId: 'kinder_joy', name: 'Kinder Joy', short: 'KINDER', emoji: '🥚', unit: '20g', price: 50, coins: 5, stock: 3, bg: 'linear-gradient(145deg, #FB7185, #E11D48)' },
+  { code: 'B3', row: 'B', catalogId: 'frooti', name: 'Mango Frooti', short: 'FROOTI', emoji: '🥭', unit: '200ml', price: 20, coins: 2, stock: 6, bg: 'linear-gradient(145deg, #F97316, #C2410C)' },
+  { code: 'B4', row: 'B', catalogId: 'vanilla_cup', name: 'Vanilla Cup', short: 'ICE CRM', emoji: '🍨', unit: '100ml', price: 30, coins: 3, stock: 4, bg: 'linear-gradient(145deg, #EC4899, #9D174D)' }
+];
+
+let hygieneBoxEnabled = true;
+let currentMode = 'adult';
+let slotsAdult = JSON.parse(JSON.stringify(ADULT_SLOTS));
+let slotsKids = JSON.parse(JSON.stringify(KIDS_SLOTS));
+let boxCoins = 10;
+let insertedCoins = 0;
+let selectedCode = '';
+let pendingRowKey = '';
+let isDispensing = false;
+let soundEnabled = true;
+let chuteQueue = [];
+let basket = {};
+let pendingPinAction = null;
+let audioCtx = null;
+
+function visibleSlots() {
+  if (currentMode === 'kids') return slotsKids;
+  return hygieneBoxEnabled ? slotsAdult : slotsAdult.filter(s => s.row !== 'C');
+}
+
+function ensureAudio() {
+  if (!soundEnabled) return null;
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.08, delay = 0) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(gainVal, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + duration);
+}
+function playSound(kind) {
+  if (!soundEnabled) return;
+  if (kind === 'beep') playTone(880, 0.06, 'square', 0.04);
+  if (kind === 'error') { playTone(220, 0.12, 'sawtooth', 0.06, 0); playTone(170, 0.16, 'sawtooth', 0.06, 0.12); }
+  if (kind === 'coin') { playTone(1580, 0.055, 'sine', 0.08, 0); playTone(2320, 0.11, 'sine', 0.08, 0.05); }
+  if (kind === 'return') { playTone(1300, 0.06, 'sine', 0.07, 0); playTone(980, 0.06, 'sine', 0.07, 0.07); }
+  if (kind === 'whir') { playTone(190, 0.24, 'triangle', 0.06, 0); playTone(250, 0.24, 'triangle', 0.05, 0.16); }
+  if (kind === 'thud') { playTone(110, 0.16, 'sine', 0.14, 0); playTone(720, 0.09, 'sine', 0.05, 0.07); }
+  if (kind === 'collect') { playTone(587, 0.08, 'sine', 0.07, 0); playTone(880, 0.14, 'sine', 0.08, 0.07); }
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('btnSoundToggle');
+  btn.textContent = soundEnabled ? '🔊 Sound ON' : '🔇 Muted';
+  btn.classList.toggle('sound-on', soundEnabled);
+  if (soundEnabled) playSound('beep');
+}
+
+function requestModeSwitch(targetMode) {
+  if (targetMode === currentMode || isDispensing) return;
+  if (currentMode === 'kids' && targetMode === 'adult') {
+    openPinModal(() => applyMode('adult'));
+    return;
+  }
+  applyMode(targetMode);
+}
+
+function applyMode(mode) {
+  currentMode = mode;
+  selectedCode = '';
+  pendingRowKey = '';
+  if (insertedCoins > 0) {
+    boxCoins += insertedCoins;
+    insertedCoins = 0;
+  }
+  const isKids = mode === 'kids';
+  document.getElementById('modeBanner').classList.toggle('kids-theme', isKids);
+  document.getElementById('machineCabinet').classList.toggle('kids-cabinet', isKids);
+  document.getElementById('tabAdult').className = 'mode-tab' + (!isKids ? ' active-adult' : '');
+  document.getElementById('tabKids').className = 'mode-tab' + (isKids ? ' active-kids' : '');
+  document.getElementById('lockBadge').style.display = isKids ? 'inline' : 'none';
+  document.getElementById('btnBackStore').classList.toggle('locked', isKids);
+  document.getElementById('marqueeLogo').textContent = isKids ? '🧸' : '⚡';
+  document.getElementById('marqueeTitle').textContent = isKids ? 'AMORELOT VENDING • CHILDREN MODE 🔒' : 'AMORELOT VENDING • ADULT MODE';
+  document.getElementById('modeDescription').innerHTML = isKids
+    ? '<strong>Children Mode Locked 🔒:</strong> Kid-safe treats only + strictly limited to the Coin Box! Tap 🧑 Adult Mode (PIN: <strong>1234</strong>) to unlock.'
+    : '<strong>Adult Mode:</strong> Snacks, drinks' + (hygieneBoxEnabled ? ' + discreet sealed Hygiene Box essentials.' : '.') + ' Drag coins or tap Quick-Fill.';
+  document.getElementById('btnQuickFill').style.display = isKids ? 'none' : 'block';
+  document.getElementById('keyRowC').style.display = (!isKids && hygieneBoxEnabled) ? 'block' : 'none';
+  playSound('collect');
+  renderAll();
+  updateLcd(isKids ? 'CHILDREN MODE ACTIVE 🔒' : 'ADULT MODE ACTIVE ⚡', 'TAP AN ITEM THEN DRAG COINS');
+}
+
+function handleStoreExit(e) {
+  if (currentMode === 'kids') {
+    e.preventDefault();
+    openPinModal(() => { window.location.href = '/index.html'; });
+    return false;
+  }
+  return true;
+}
+
+function openPinModal(onUnlock) {
+  pendingPinAction = onUnlock;
+  document.getElementById('pinInput').value = '';
+  document.getElementById('pinError').textContent = '';
+  document.getElementById('pinModal').classList.add('open');
+  setTimeout(() => document.getElementById('pinInput').focus(), 60);
+}
+function closePinModal() {
+  pendingPinAction = null;
+  document.getElementById('pinModal').classList.remove('open');
+}
+function verifyParentPin() {
+  if (document.getElementById('pinInput').value.trim() !== PARENT_PIN) {
+    playSound('error');
+    document.getElementById('pinError').textContent = 'Wrong PIN! Default PIN is 1234.';
+    return;
+  }
+  const cb = pendingPinAction;
+  closePinModal();
+  if (cb) cb();
+}
+
+function coilSvgMarkup() {
+  return `<svg class="coil-svg" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="24" stroke="#9DBBB0" stroke-width="3" stroke-dasharray="10 4"/><circle cx="32" cy="32" r="15" stroke="#CBDED6" stroke-width="2.5"/><circle cx="32" cy="32" r="6" stroke="#9DBBB0" stroke-width="2"/></svg>`;
+}
+
+function renderMachineShelves() {
+  const bay = document.getElementById('glassBay');
+  const list = visibleSlots();
+  const rows = currentMode === 'kids'
+    ? [{ key: 'A', label: '🍫 Crunchy & Cookies' }, { key: 'B', label: '🍨 Treats & Drinks' }]
+    : (hygieneBoxEnabled
+        ? [{ key: 'A', label: '🍟 Snacks & Protein' }, { key: 'B', label: '☕ Drinks & Quick Bites' }, { key: 'C', label: '📦 Hygiene Box (Sealed & Private)', hygiene: true }]
+        : [{ key: 'A', label: '🍟 Snacks & Protein' }, { key: 'B', label: '☕ Drinks & Quick Bites' }]);
+
+  bay.innerHTML = rows.map(rowObj => {
+    const rowSlots = list.filter(s => s.row === rowObj.key);
+    return `
+      <div class="shelf-header ${rowObj.hygiene ? 'hygiene' : ''}">
+        <span>${rowObj.label}</span>
+        ${rowObj.hygiene ? '<span>Opaque Sealed Pouch</span>' : ''}
+      </div>
+      <div class="shelf-row">
+        ${rowSlots.map(s => {
+          const isSold = s.stock <= 0;
+          const isSelected = selectedCode === s.code;
+          return `
+            <div class="slot-cell ${isSelected ? 'selected' : ''} ${isSold ? 'sold-out' : ''}" id="slot-${s.code}" onclick="selectSlot('${s.code}')">
+              <span class="slot-code">${s.code}</span>
+              <span class="slot-stock">${isSold ? '0' : s.stock + 'x'}</span>
+              <div class="snack-stage">
+                ${coilSvgMarkup()}
+                <div class="snack-art" style="background:${s.bg};">
+                  <span class="snack-emoji">${s.emoji}</span>
+                  <span class="snack-mini-label">${s.short}</span>
+                </div>
+              </div>
+              <div class="snack-name">${s.name}</div>
+              <div class="price-tag">
+                <span class="tag-coins">${s.coins} 🪙</span>
+                <span class="tag-inr">₹${s.price}</span>
+              </div>
+              ${isSold ? '<div class="soldout-ribbon">SOLD OUT</div>' : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderCoinBox() {
+  const tray = document.getElementById('coinTray');
+  document.getElementById('boxCountLabel').textContent = `${boxCoins} coin${boxCoins === 1 ? '' : 's'}`;
+  document.getElementById('headerCoinsLabel').textContent = `Box: ${boxCoins} • In Slot: ${insertedCoins}`;
+  document.getElementById('insertedCountNum').textContent = insertedCoins;
+  document.getElementById('btnCoinReturn').disabled = insertedCoins <= 0 || isDispensing;
+
+  if (boxCoins <= 0) {
+    tray.innerHTML = `<span style="font-size:0.72rem; color:#FCD34D; text-align:center;">Coin Box empty! ${currentMode === 'kids' ? 'Ask Mom/Dad (PIN 1234)' : 'Tap Load Coin Box above'}</span>`;
+    return;
+  }
+  const visibleCount = Math.min(boxCoins, 12);
+  let html = '';
+  for (let i = 0; i < visibleCount; i++) {
+    html += `<div class="physical-coin" title="Hold & drag to the Coin Slot!" onpointerdown="startCoinDrag(event, this)"><span>₹10</span><span style="font-size:0.5rem; opacity:0.85;">COIN</span></div>`;
+  }
+  if (boxCoins > 12) html += `<span style="font-size:0.74rem; font-weight:800; color:#FFE082;">+${boxCoins - 12} more</span>`;
+  tray.innerHTML = html;
+}
+
+let activeDrag = null;
+function startCoinDrag(e, coinEl) {
+  if (isDispensing || boxCoins <= 0) return;
+  e.preventDefault();
+  ensureAudio();
+  const ghost = document.createElement('div');
+  ghost.className = 'coin-drag-ghost';
+  ghost.innerHTML = `<span>₹10</span><span style="font-size:0.52rem;">COIN</span>`;
+  ghost.style.left = e.clientX + 'px';
+  ghost.style.top = e.clientY + 'px';
+  document.body.appendChild(ghost);
+  coinEl.classList.add('dragging-source');
+  const acceptor = document.getElementById('coinAcceptor');
+  acceptor.classList.add('drag-target-active');
+  activeDrag = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, coinEl, ghost, acceptor, moved: false };
+  window.addEventListener('pointermove', onCoinPointerMove);
+  window.addEventListener('pointerup', onCoinPointerUp);
+  window.addEventListener('pointercancel', onCoinPointerCancel);
+}
+function isOverAcceptor(x, y, acceptor) {
+  const rect = acceptor.getBoundingClientRect();
+  const pad = 34;
+  return x >= rect.left - pad && x <= rect.right + pad && y >= rect.top - pad && y <= rect.bottom + pad;
+}
+function onCoinPointerMove(e) {
+  if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+  if (Math.hypot(e.clientX - activeDrag.startX, e.clientY - activeDrag.startY) > 8) activeDrag.moved = true;
+  activeDrag.ghost.style.left = e.clientX + 'px';
+  activeDrag.ghost.style.top = e.clientY + 'px';
+  activeDrag.acceptor.classList.toggle('drag-hover', isOverAcceptor(e.clientX, e.clientY, activeDrag.acceptor));
+}
+function cleanupDragListeners() {
+  window.removeEventListener('pointermove', onCoinPointerMove);
+  window.removeEventListener('pointerup', onCoinPointerUp);
+  window.removeEventListener('pointercancel', onCoinPointerCancel);
+}
+function onCoinPointerUp(e) {
+  if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+  cleanupDragListeners();
+  const { coinEl, ghost, acceptor, moved } = activeDrag;
+  const droppedInSlot = isOverAcceptor(e.clientX, e.clientY, acceptor);
+  activeDrag = null;
+  acceptor.classList.remove('drag-target-active', 'drag-hover');
+  coinEl.classList.remove('dragging-source');
+  if (droppedInSlot) {
+    const slitRect = acceptor.querySelector('.coin-slit').getBoundingClientRect();
+    ghost.style.left = (slitRect.left + slitRect.width / 2) + 'px';
+    ghost.style.top = (slitRect.top + slitRect.height / 2) + 'px';
+    ghost.classList.add('swallow');
+    setTimeout(() => ghost.remove(), 210);
+    acceptSingleCoin();
+  } else {
+    ghost.remove();
+    if (!moved) { playSound('beep'); updateLcd('HOLD & DRAG COIN ↗️', 'SLIDE THE GOLD COIN INTO THE GLOWING SLOT'); }
+  }
+}
+function onCoinPointerCancel() {
+  if (!activeDrag) return;
+  cleanupDragListeners();
+  activeDrag.acceptor.classList.remove('drag-target-active', 'drag-hover');
+  activeDrag.coinEl.classList.remove('dragging-source');
+  activeDrag.ghost.remove();
+  activeDrag = null;
+}
+
+function acceptSingleCoin() {
+  if (boxCoins <= 0 || isDispensing) return;
+  boxCoins -= 1;
+  insertedCoins += 1;
+  playSound('coin');
+  if (navigator.vibrate) { try { navigator.vibrate(25); } catch (_) {} }
+  renderCoinBox();
+  updateLcd();
+}
+function returnInsertedCoins() {
+  if (insertedCoins <= 0 || isDispensing) return;
+  boxCoins += insertedCoins;
+  const returned = insertedCoins;
+  insertedCoins = 0;
+  playSound('return');
+  renderCoinBox();
+  updateLcd(`RETURNED ${returned} COIN${returned > 1 ? 'S' : ''} ↩️`, 'BACK IN YOUR COIN BOX');
+}
+function quickFillForSelected() {
+  if (currentMode !== 'adult' || isDispensing) return;
+  const slot = visibleSlots().find(s => s.code === selectedCode);
+  if (!slot) { playSound('error'); updateLcd('SELECT AN ITEM FIRST', 'TAP ANY SLOT ON THE GLASS'); return; }
+  const needed = Math.max(0, slot.coins - insertedCoins);
+  if (needed === 0) { dispenseSelected(); return; }
+  if (boxCoins < needed) { playSound('error'); updateLcd('NOT ENOUGH COINS IN BOX', `NEED ${needed} MORE — LOAD COINS ABOVE`); return; }
+  boxCoins -= needed;
+  insertedCoins += needed;
+  playSound('coin');
+  renderCoinBox();
+  updateLcd();
+}
+
+function updateLcd(customMain, customSub) {
+  document.getElementById('lcdCredit').textContent = `INSERTED: ${insertedCoins} 🪙`;
+  const list = visibleSlots();
+  const slot = list.find(s => s.code === selectedCode);
+  document.getElementById('lcdCode').textContent = selectedCode || (pendingRowKey ? pendingRowKey + '_' : '--');
+
+  const dispenseBtn = document.getElementById('btnDispense');
+  const quickBtn = document.getElementById('btnQuickFill');
+
+  if (customMain) {
+    document.getElementById('lcdMain').textContent = customMain;
+    document.getElementById('lcdSub').textContent = customSub || '';
+  } else if (slot) {
+    document.getElementById('lcdMain').textContent = `${slot.code}: ${slot.name.toUpperCase()} (${slot.coins} 🪙)`;
+    if (slot.stock <= 0) document.getElementById('lcdSub').textContent = 'SOLD OUT IN NEARBY HUB';
+    else if (insertedCoins >= slot.coins) document.getElementById('lcdSub').textContent = 'CREDIT READY! PRESS GREEN DROP BUTTON 👇';
+    else {
+      const more = slot.coins - insertedCoins;
+      document.getElementById('lcdSub').textContent = `DRAG ${more} MORE COIN${more > 1 ? 'S' : ''} INTO SLOT`;
+    }
+  } else if (pendingRowKey) {
+    document.getElementById('lcdMain').textContent = `ROW ${pendingRowKey} SELECTED`;
+    document.getElementById('lcdSub').textContent = 'TAP 1, 2, 3 OR 4';
+  } else {
+    document.getElementById('lcdMain').textContent = '1. TAP AN ITEM • 2. DRAG COINS';
+    document.getElementById('lcdSub').textContent = insertedCoins > 0 ? `${insertedCoins} 🪙 IN MACHINE — PICK A SLOT!` : 'Pick gold coin below & slide into slot!';
+  }
+
+  const canDrop = !isDispensing && slot && slot.stock > 0 && insertedCoins >= slot.coins;
+  dispenseBtn.disabled = !canDrop;
+  dispenseBtn.innerHTML = canDrop
+    ? `<span>🟢</span> DROP ${slot.short} (${slot.coins} 🪙)`
+    : (slot ? `<span>🪙</span> NEED ${Math.max(0, slot.coins - insertedCoins)} MORE COIN(S)` : `<span>⬇️</span> DROP ITEM`);
+  if (quickBtn) quickBtn.disabled = isDispensing || !slot || slot.stock <= 0;
+}
+
+function selectSlot(code) {
+  if (isDispensing) return;
+  const slot = visibleSlots().find(s => s.code === code);
+  if (!slot) return;
+  playSound('beep');
+  selectedCode = code;
+  pendingRowKey = '';
+  renderMachineShelves();
+  updateLcd();
+}
+function pressKey(ch) {
+  if (isDispensing) return;
+  playSound('beep');
+  if (['A', 'B', 'C'].includes(ch)) {
+    if (ch === 'C' && (currentMode === 'kids' || !hygieneBoxEnabled)) return;
+    pendingRowKey = ch;
+    selectedCode = '';
+    renderMachineShelves();
+    updateLcd();
+    return;
+  }
+  if (['1', '2', '3', '4'].includes(ch)) selectSlot((pendingRowKey || 'A') + ch);
+}
+function clearSelection() {
+  if (isDispensing) return;
+  playSound('beep');
+  selectedCode = '';
+  pendingRowKey = '';
+  renderMachineShelves();
+  updateLcd();
+}
+
+function animateFlyingDrop(slot, onLanded) {
+  const cell = document.getElementById(`slot-${slot.code}`);
+  const chute = document.getElementById('pickupChute');
+  if (!cell || !chute) { onLanded(); return; }
+  const art = cell.querySelector('.snack-art');
+  const startRect = art.getBoundingClientRect();
+  const endRect = chute.getBoundingClientRect();
+  const flyer = document.createElement('div');
+  flyer.className = 'flying-snack snack-art';
+  flyer.style.background = slot.bg;
+  flyer.style.left = startRect.left + 'px';
+  flyer.style.top = startRect.top + 'px';
+  flyer.style.width = startRect.width + 'px';
+  flyer.style.height = startRect.height + 'px';
+  flyer.innerHTML = `<span class="snack-emoji">${slot.emoji}</span><span class="snack-mini-label">${slot.short}</span>`;
+  document.body.appendChild(flyer);
+  const dx = (endRect.left + endRect.width * 0.25) - startRect.left;
+  const dy = (endRect.top + 16) - startRect.top;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    flyer.style.transform = `translate(${dx}px, ${dy}px) rotate(14deg) scale(0.92)`;
+    flyer.style.opacity = '0.2';
+  }));
+  setTimeout(() => { flyer.remove(); onLanded(); }, 570);
+}
+
+function dispenseSelected() {
+  if (isDispensing) return;
+  const slot = visibleSlots().find(s => s.code === selectedCode);
+  if (!slot || slot.stock <= 0 || insertedCoins < slot.coins) { playSound('error'); return; }
+  isDispensing = true;
+  insertedCoins -= slot.coins;
+  renderCoinBox();
+  updateLcd(`SPINNING COIL ${slot.code}...`, 'HOLD ON! DROPPING ITEM...');
+  const cell = document.getElementById(`slot-${slot.code}`);
+  if (cell) cell.classList.add('spinning');
+  playSound('whir');
+  setTimeout(() => {
+    slot.stock -= 1;
+    animateFlyingDrop(slot, () => {
+      playSound('thud');
+      chuteQueue.push({
+        uid: Date.now() + '-' + Math.random().toString(16).slice(2, 6),
+        mode: currentMode,
+        code: slot.code,
+        catalogId: slot.catalogId,
+        name: slot.name,
+        unit: slot.unit,
+        emoji: slot.emoji,
+        price: slot.price,
+        coins: slot.coins,
+        isHygieneBox: !!slot.isHygieneBox
+      });
+      isDispensing = false;
+      renderMachineShelves();
+      renderCoinBox();
+      renderChute();
+      updateLcd('DROPPED TO FLAP! 👇', 'TAP FLAP BELOW TO COLLECT INTO BASKET');
+    });
+  }, 520);
+}
+
+function renderChute() {
+  const chute = document.getElementById('pickupChute');
+  const container = document.getElementById('chuteItems');
+  const collectBtn = document.getElementById('btnCollectAll');
+  if (!chuteQueue.length) {
+    chute.classList.remove('has-items');
+    collectBtn.style.display = 'none';
+    container.innerHTML = `<span class="chute-flap-label">▼ PUSH FLAP • VENDED ITEMS DROP HERE ▼</span>`;
+    return;
+  }
+  chute.classList.add('has-items');
+  collectBtn.style.display = 'inline-flex';
+  container.innerHTML = chuteQueue.map(item => `
+    <div class="dropped-snack-pill" onclick="collectSingleFromChute('${item.uid}')">
+      <span style="font-size:1.35rem;">${item.emoji}</span>
+      <div>
+        <div style="font-size:0.78rem; font-weight:800;">${item.isHygieneBox ? 'Sealed Hygiene Box Item' : item.name}</div>
+        <div style="font-size:0.65rem; color:#FFE082;">Tap to collect!</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function collectSingleFromChute(uid) {
+  const idx = chuteQueue.findIndex(i => i.uid === uid);
+  if (idx === -1) return;
+  const [item] = chuteQueue.splice(idx, 1);
+  const key = `${item.mode}-${item.code}`;
+  if (!basket[key]) basket[key] = { item, qty: 0 };
+  basket[key].qty += 1;
+  playSound('collect');
+  renderChute();
+  renderBasketAndSummary();
+  updateLcd('COLLECTED! 🧺', 'DRAG MORE COINS OR CHECKOUT');
+}
+
+function collectAllFromChute() {
+  if (!chuteQueue.length) return;
+  while (chuteQueue.length) {
+    const item = chuteQueue.shift();
+    const key = `${item.mode}-${item.code}`;
+    if (!basket[key]) basket[key] = { item, qty: 0 };
+    basket[key].qty += 1;
+  }
+  playSound('collect');
+  renderChute();
+  renderBasketAndSummary();
+  updateLcd('ALL COLLECTED! 🎉', 'READY TO SEND TO MAIN BASKET');
+}
+
+function removeBasketItem(key) {
+  const entry = basket[key];
+  if (!entry) return;
+  const list = entry.item.mode === 'adult' ? slotsAdult : slotsKids;
+  const slot = list.find(s => s.code === entry.item.code);
+  if (slot) slot.stock += 1;
+  boxCoins += entry.item.coins;
+  entry.qty -= 1;
+  if (entry.qty <= 0) delete basket[key];
+  playSound('return');
+  renderAll();
+  updateLcd();
+}
+
+function renderBasketAndSummary() {
+  const entries = Object.entries(basket);
+  const listEl = document.getElementById('trayList');
+  let totalItems = 0;
+  let subtotal = 0;
+  let hasHygiene = false;
+
+  if (!entries.length) {
+    listEl.innerHTML = `<div class="tray-empty"><strong>Basket is empty!</strong><br>Tap any item, drag Gold Coins into the Coin Slot, press <strong>DROP ITEM</strong>, then collect from the flap below.</div>`;
+  } else {
+    listEl.innerHTML = entries.map(([key, { item, qty }]) => {
+      totalItems += qty;
+      subtotal += item.price * qty;
+      if (item.isHygieneBox) hasHygiene = true;
+      return `
+        <div class="tray-item">
+          <div style="display:flex; align-items:center; gap:9px;">
+            <span style="font-size:1.45rem;">${item.emoji}</span>
+            <div>
+              <div style="font-weight:800; font-size:0.84rem;">${item.name} × ${qty}</div>
+              <div style="font-size:0.72rem; color:#5B6762;">${item.coins * qty} 🪙 • ₹${item.price * qty}</div>
+              ${item.isHygieneBox ? '<span class="hygiene-badge">📦 Sealed Hygiene Box</span>' : ''}
+            </div>
+          </div>
+          <button type="button" class="tray-qty-btn" title="Remove 1 &amp; refund coin" onclick="removeBasketItem('${key}')">−</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('hygieneBoxNotice').style.display = hasHygiene ? 'block' : 'none';
+  document.getElementById('basketCountBadge').textContent = `${totalItems} item${totalItems === 1 ? '' : 's'}`;
+  document.getElementById('summarySubtotal').textContent = `₹${subtotal}`;
+  const sendBtn = document.getElementById('btnSendToCart');
+  sendBtn.disabled = totalItems === 0;
+  sendBtn.textContent = `🛒 Add to Main Basket & Checkout (₹${subtotal})`;
+}
+
+function loadCoinBox(amount, btnEl) {
+  if (currentMode === 'kids') {
+    openPinModal(() => loadCoinBoxUnlocked(amount, btnEl));
+    return;
+  }
+  loadCoinBoxUnlocked(amount, btnEl);
+}
+function loadCoinBoxUnlocked(amount, btnEl) {
+  boxCoins = amount;
+  document.querySelectorAll('.budget-chip').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  playSound('coin');
+  renderCoinBox();
+  updateLcd(`LOADED ${amount} COINS 🪙`, 'PICK A COIN & DRAG INTO THE SLOT!');
+}
+
+function sendVendingToMainCart() {
+  const entries = Object.values(basket);
+  if (!entries.length) return;
+  if (currentMode === 'kids') {
+    openPinModal(() => commitVendingToStorage(entries));
+    return;
+  }
+  commitVendingToStorage(entries);
+}
+
+function commitVendingToStorage(entries) {
+  const payload = entries.map(({ item, qty }) => ({
+    id: 'vend_' + item.catalogId,
+    name: item.name,
+    price: item.price,
+    unit: item.unit,
+    emoji: item.emoji,
+    qty: qty,
+    category: item.isHygieneBox ? 'hygiene_box' : 'snacks',
+    isVending: true,
+    isHygieneBox: !!item.isHygieneBox
+  }));
+  localStorage.setItem('amorelot_vending_items', JSON.stringify(payload));
+  playSound('collect');
+  window.location.href = '/index.html';
+}
+
+function renderAll() {
+  renderMachineShelves();
+  renderCoinBox();
+  renderChute();
+  renderBasketAndSummary();
+  updateLcd();
+}
+
+async function initVendingHub() {
+  try {
+    const [settingsRes, invRes] = await Promise.all([
+      fetch(`/api/settings?t=${Date.now()}`, { cache: 'no-store' }),
+      fetch(`/api/inventory?t=${Date.now()}`, { cache: 'no-store' })
+    ]);
+    if (settingsRes.ok) {
+      const s = await settingsRes.json();
+      if (s.feature_vending_machine === false) {
+        document.getElementById('vendingAppRoot').style.display = 'none';
+        document.getElementById('vendingDisabledScreen').style.display = 'block';
+        return;
+      }
+      hygieneBoxEnabled = s.feature_vending_hygiene_box !== false;
+    }
+    if (invRes.ok) {
+      const invData = await invRes.json();
+      const inv = invData.inventory || {};
+      [slotsAdult, slotsKids].forEach(list => {
+        list.forEach(slot => {
+          if (inv[slot.catalogId] === false) slot.stock = 0;
+        });
+      });
+    }
+  } catch (e) {
+    console.warn('Vending sync error:', e);
+  }
+  applyMode('adult');
+}
+
+initVendingHub();
+</script>
+</body>
+</html>

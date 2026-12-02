@@ -924,6 +924,28 @@ input:checked + .toggle-slider:before {
         </label>
       </div>
 
+      <div class="flag-card">
+        <div class="flag-info">
+          <div class="flag-title">🎰 Feature 3: 2D Virtual Vending Machine (Adult &amp; Kids Modes)</div>
+          <div class="flag-desc">Master ON/OFF switch for the interactive Coin Box Vending Machine button on the storefront. Turn OFF anytime to hide it immediately.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="flagVendingMachine" onchange="saveFeatureFlags()" checked />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="flag-card">
+        <div class="flag-info">
+          <div class="flag-title">📦 Feature 4: Vending "Hygiene Box" (Pads, Condoms, ORS, Balm)</div>
+          <div class="flag-desc">Controls discreet sealed Hygiene Box essentials inside Adult Vending Mode (always hidden in Children Mode). Turn OFF if stores are not yet stocked with sealed boxes.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="flagVendingHygiene" onchange="saveFeatureFlags()" checked />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
       <!-- Admin Session Lifetime Card -->
       <div class="flag-card" style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
         <div class="flag-info" style="max-width:650px;">
@@ -3451,6 +3473,10 @@ async function loadFeatureFlags() {
     const settings = await res.json();
     document.getElementById('flagFreshTmrw').checked = !!settings.feature_fresh_tmrw;
     document.getElementById('flagSubscriptions').checked = !!settings.feature_subscriptions;
+    const vendEl = document.getElementById('flagVendingMachine');
+    if (vendEl) vendEl.checked = settings.feature_vending_machine !== false;
+    const hygEl = document.getElementById('flagVendingHygiene');
+    if (hygEl) hygEl.checked = settings.feature_vending_hygiene_box !== false;
 
     const isOnline = settings.store_is_online !== false;
     const onlineEl = document.getElementById('flagStoreOnline');
@@ -3481,6 +3507,8 @@ async function loadFeatureFlags() {
 async function saveFeatureFlags() {
   const freshTmrw = document.getElementById('flagFreshTmrw').checked;
   const subs = document.getElementById('flagSubscriptions').checked;
+  const vendMachine = document.getElementById('flagVendingMachine')?.checked ?? true;
+  const vendHygiene = document.getElementById('flagVendingHygiene')?.checked ?? true;
   const storeOnline = document.getElementById('flagStoreOnline')?.checked ?? true;
   const storeName = document.getElementById('darkStoreName').value.trim();
   const storeLat  = document.getElementById('darkStoreLat').value.trim();
@@ -3508,6 +3536,8 @@ async function saveFeatureFlags() {
         admin_session_hours: sessionHours,
         feature_fresh_tmrw: freshTmrw,
         feature_subscriptions: subs,
+        feature_vending_machine: vendMachine,
+        feature_vending_hygiene_box: vendHygiene,
         dark_store_name: storeName,
         dark_store_lat: storeLat,
         dark_store_lng: storeLng,

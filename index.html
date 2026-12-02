@@ -2692,6 +2692,7 @@ html.is-native-app #drawerInstallTile,
       <div class="hero-actions">
         <button class="hero-action" onclick="scrollToProducts()">🛒 Shop Now</button>
         <button class="hero-action butcher" onclick="enterButcherMode()">🔪 Butcher Mode</button>
+        <button class="hero-action" id="btnVendingHero" onclick="enterVendingMode()" style="background:#FFB703; color:#1E1400; border:none;">🎰 Snack Vending</button>
       </div>
     </div>
   </div>
@@ -3761,7 +3762,7 @@ function renderProductGrid(category = 'all', search = '') {
   }).join('');
 }
 
-let appSettings = { feature_fresh_tmrw: false, feature_subscriptions: false, smart_recommendation_mode: 'auto' };
+let appSettings = { feature_fresh_tmrw: false, feature_subscriptions: false, feature_vending_machine: true, feature_vending_hygiene_box: true, smart_recommendation_mode: 'auto' };
 
 async function loadAppSettings() {
   try {
@@ -3934,6 +3935,7 @@ function applyFeatureVisibility() {
   const tabTmrw = document.getElementById('tabFreshTmrw');
   const bannerTmrw = document.getElementById('freshTmrwBanner');
   const tabSubs = document.getElementById('tabSubscriptions');
+  const btnVending = document.getElementById('btnVendingHero');
   const offlineBanner = document.getElementById('storeOfflineBanner');
 
   if (tabTmrw) tabTmrw.style.display = appSettings.feature_fresh_tmrw ? 'inline-block' : 'none';
@@ -3941,6 +3943,7 @@ function applyFeatureVisibility() {
     bannerTmrw.style.display = (appSettings.feature_fresh_tmrw && currentCategory === 'fresh_tmrw') ? 'block' : 'none';
   }
   if (tabSubs) tabSubs.style.display = appSettings.feature_subscriptions ? 'inline-block' : 'none';
+  if (btnVending) btnVending.style.display = appSettings.feature_vending_machine !== false ? 'inline-flex' : 'none';
 
   // Online / Offline Store Status Banner
   const isOnline = appSettings.store_is_online !== false;
@@ -4086,7 +4089,7 @@ function renderCartItems() {
         <span class="di-emoji">${item.emoji}</span>
         <div>
           <div class="di-name">${item.name}</div>
-          <div class="di-meta">${item.unit}${item.isCustom ? ' • Custom Cut' : ''}${item.isDarkStorePick ? ' • <span style="color:#2ECC71; font-weight:700;">⚡ Dark Store Pick</span>' : ''}</div>
+          <div class="di-meta">${item.unit}${item.isCustom ? ' • Custom Cut' : ''}${item.isDarkStorePick ? ' • <span style="color:#2ECC71; font-weight:700;">⚡ Dark Store Pick</span>' : ''}${item.isHygieneBox ? ' • <span style="color:#D97706; font-weight:700;">📦 Sealed Hygiene Box</span>' : (item.isVending ? ' • <span style="color:#0C513F; font-weight:700;">🎰 Vending</span>' : '')}</div>
         </div>
       </div>
       <div class="di-right">
@@ -4257,7 +4260,7 @@ async function submitDirectOrder() {
   const name    = document.getElementById('custName').value.trim();
   const phone   = document.getElementById('custPhone').value.trim();
   const address = document.getElementById('custAddress').value.trim();
-  const note    = document.getElementById('custNote').value.trim();
+  let note      = document.getElementById('custNote').value.trim();
 
   if (!name || !phone || !address) {
     alert('Please fill Name, Phone and Address to continue.');
@@ -4293,6 +4296,12 @@ async function submitDirectOrder() {
     return;
   }
 
+  const hasHygieneBoxItems = cart.some(i => i.isHygieneBox);
+  if (hasHygieneBoxItems) {
+    const hygieneNote = '[HYGIENE BOX]: Seal in separate opaque Hygiene Box cover with BIG Order ID & Address only (no product names). Keep separate from meat & kids snacks.';
+    note = note ? `${note} | ${hygieneNote}` : hygieneNote;
+  }
+
   const orderItemsData = cart.map(i => ({
     id: i.id,
     name: i.name,
@@ -4301,7 +4310,9 @@ async function submitDirectOrder() {
     unit: i.unit,
     emoji: i.emoji,
     category: i.category,
-    isCustom: !!i.isCustom
+    isCustom: !!i.isCustom,
+    isVending: !!i.isVending,
+    isHygieneBox: !!i.isHygieneBox
   }));
 
   // Check if order contains custom carved butcher cuts (carved in 3D butcher mode)
@@ -4707,6 +4718,14 @@ function closeSuccess() {
 // ═══════════════════════════════════════════════
 function enterButcherMode() {
   window.location.href = 'custom.html';
+}
+
+function enterVendingMode() {
+  if (appSettings.feature_vending_machine === false) {
+    alert('🎰 Vending Machine is currently paused by the Store Admin.');
+    return;
+  }
+  window.location.href = 'vending.html';
 }
 
 // ═══════════════════════════════════════════════
@@ -5615,6 +5634,49 @@ window.addEventListener('DOMContentLoaded', () => {
         console.warn('Failed to parse custom_recipe_spices', err);
       }
       localStorage.removeItem('custom_recipe_spices');
+    }
+
+    // Pick up vended items & Hygiene Box packs from vending.html
+    const rawVending = localStorage.getItem('amorelot_vending_items');
+    if (rawVending) {
+      try {
+        const vendItems = JSON.parse(rawVending);
+        if (Array.isArray(vendItems) && vendItems.length > 0) {
+          vendItems.forEach(vi => {
+            const existing = cart.find(c => c.id === vi.id);
+            if (existing) {
+              existing.qty += (vi.qty || 1);
+            } else {
+              cart.push({
+                id: vi.id,
+                name: vi.name,
+                price: vi.price,
+                unit: vi.unit || 'Pack',
+                emoji: vi.emoji || '🎰',
+                category: vi.category || 'snacks',
+                qty: vi.qty || 1,
+                isVending: true,
+                isHygieneBox: !!vi.isHygieneBox
+              });
+            }
+          });
+          updateCartBadge();
+          // Route to an active Grocery or All-in-One hub if currently on a meat-only shop without meat items
+          const hasMeatItems = cart.some(i => i.isCustom || i.category === 'meat');
+          if (!hasMeatItems && activeShop && activeShop.category === 'meat') {
+            const groceryHub = registeredShops.find(s => s.is_active == 1 && (s.category === 'grocery' || s.category === 'all'));
+            if (groceryHub) {
+              activeShop = groceryHub;
+              localStorage.setItem('amorelot_active_shop_id', groceryHub.id);
+              updateStorefrontHeaderBadge();
+            }
+          }
+          openCartDrawer();
+        }
+      } catch (err) {
+        console.warn('Failed to parse amorelot_vending_items', err);
+      }
+      localStorage.removeItem('amorelot_vending_items');
     }
   } catch (e) {
     console.error('Failed to load custom cuts:', e);
