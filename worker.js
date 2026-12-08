@@ -623,6 +623,19 @@ async function ensureAllSchemas(db) {
     `).run();
   } catch(e) {}
 
+  // Push Notification Device Tokens (FCM + Android APK)
+  try {
+    await db.prepare(`
+      CREATE TABLE IF NOT EXISTS user_push_tokens (
+        fcm_token TEXT PRIMARY KEY,
+        user_id TEXT,
+        phone TEXT,
+        platform TEXT DEFAULT 'android',
+        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+      )
+    `).run();
+  } catch(e) {}
+
   // Initialize feature flags & Dark Store defaults
   try {
     await db.prepare("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('feature_fresh_tmrw', '0')").run();
@@ -1502,6 +1515,117 @@ export default {
         } catch(err) {
           return new Response(JSON.stringify({ error: err.message }), { status: 500, headers: corsHeaders() });
         }
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // API: /api/notifications/feed (Edge-Cached Offer Feed — 0 D1 Reads)
+    // ═══════════════════════════════════════════════════════════════
+    if (url.pathname === "/api/notifications/feed" && request.method === "GET") {
+      try {
+        const cache = caches.default;
+        const feedCacheKey = new Request("https://cache.amorelot.local/notifications/feed", { method: "GET" });
+        const cached = await cache.match(feedCacheKey);
+        if (cached) {
+          return new Response(cached.body, {
+            headers: { ...corsHeaders(), "Cache-Control": "public, max-age=60" }
+          });
+        }
+        const row = await env.DB.prepare("SELECT value FROM system_settings WHERE key = 'latest_offer_json'").first();
+        const latest_offer = row && row.value ? JSON.parse(row.value) : null;
+        const payload = JSON.stringify({ latest_offer, updated_at: new Date().toISOString() });
+        await cache.put(feedCacheKey, new Response(payload, {
+          headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" }
+        }));
+        return new Response(payload, { headers: { ...corsHeaders(), "Cache-Control": "public, max-age=60" } });
+      } catch (err) {
+        return new Response(JSON.stringify({ latest_offer: null, error: err.message }), { headers: corsHeaders() });
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // API: /api/notifications/token (Register APK FCM Token)
+    // ═══════════════════════════════════════════════════════════════
+    if (url.pathname === "/api/notifications/token" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const token = (body.fcm_token || "").trim();
+        if (!token) {
+          return new Response(JSON.stringify({ error: "Missing fcm_token" }), { status: 400, headers: corsHeaders() });
+        }
+        await env.DB.prepare(`
+          INSERT INTO user_push_tokens (fcm_token, user_id, phone, platform, updated_at)
+          VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+          ON CONFLICT(fcm_token) DO UPDATE SET
+            user_id = COALESCE(excluded.user_id, user_push_tokens.user_id),
+            phone = COALESCE(excluded.phone, user_push_tokens.phone),
+            updated_at = CURRENT_TIMESTAMP
+        `).bind(token, body.user_id || null, body.phone || null, body.platform || "android").run();
+        return new Response(JSON.stringify({ success: true }), { headers: corsHeaders() });
+      } catch (err) {
+        return new Response(JSON.stringify({ error: err.message }), { status: 500, headers: corsHeaders() });
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // API: /api/admin/notifications/broadcast (Admin Push + Edge Feed)
+    // ═══════════════════════════════════════════════════════════════
+    if (url.pathname === "/api/admin/notifications/broadcast" && request.method === "POST") {
+      try {
+        const adminAuth = await verifyAdminAuth(request, env);
+        if (!adminAuth || !isFounder(adminAuth)) {
+          return new Response(JSON.stringify({ error: "Access denied: Founder Admin required." }), { status: 403, headers: corsHeaders() });
+        }
+        const body = await request.json();
+        const title = (body.title || "").trim();
+        const message = (body.body || "").trim();
+        const targetUrl = (body.url || "index.html").trim();
+        if (!title || !message) {
+          return new Response(JSON.stringify({ error: "Title and message are required." }), { status: 400, headers: corsHeaders() });
+        }
+        const offerObj = {
+          id: "offer_" + Date.now(),
+          title,
+          body: message,
+          url: targetUrl,
+          created_at: new Date().toISOString()
+        };
+        await env.DB.prepare("INSERT INTO system_settings (key, value) VALUES ('latest_offer_json', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+          .bind(JSON.stringify(offerObj)).run();
+
+        // Refresh Edge Cache immediately so WorkManager devices pick it up with 0 D1 reads
+        const cache = caches.default;
+        const feedCacheKey = new Request("https://cache.amorelot.local/notifications/feed", { method: "GET" });
+        const payload = JSON.stringify({ latest_offer: offerObj, updated_at: offerObj.created_at });
+        await cache.put(feedCacheKey, new Response(payload, {
+          headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" }
+        }));
+
+        // Optional FCM Push if FCM_SERVER_KEY is configured in Worker Secrets
+        let fcmSent = 0;
+        if (env.FCM_SERVER_KEY) {
+          const tokensRes = await env.DB.prepare("SELECT fcm_token FROM user_push_tokens LIMIT 500").all();
+          const tokens = (tokensRes.results || []).map(r => r.fcm_token).filter(Boolean);
+          if (tokens.length > 0) {
+            const fcmRes = await fetch("https://fcm.googleapis.com/fcm/send", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": "key=" + env.FCM_SERVER_KEY
+              },
+              body: JSON.stringify({
+                registration_ids: tokens,
+                priority: "high",
+                notification: { title, body: message },
+                data: { id: offerObj.id, title, body: message, url: targetUrl }
+              })
+            });
+            if (fcmRes.ok) fcmSent = tokens.length;
+          }
+        }
+        return new Response(JSON.stringify({ success: true, offer: offerObj, fcm_sent: fcmSent }), { headers: corsHeaders() });
+      } catch (err) {
+        return new Response(JSON.stringify({ error: err.message }), { status: 500, headers: corsHeaders() });
       }
     }
 

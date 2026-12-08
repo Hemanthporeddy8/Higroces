@@ -24,9 +24,15 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+import androidx.work.Constraints;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.NetworkType;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -52,12 +58,48 @@ public class MainActivity extends AppCompatActivity {
         setupSwipeRefresh();
         setupWebView();
         checkAndRequestPermissions();
+        AmorelotNotificationHelper.ensureChannels(this);
+        scheduleOfferSyncWorker();
 
         if (savedInstanceState == null) {
-            webView.loadUrl(APP_URL);
+            String startUrl = resolveNotificationUrl(getIntent());
+            webView.loadUrl(startUrl != null ? startUrl : APP_URL);
         } else {
             webView.restoreState(savedInstanceState);
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String targetUrl = resolveNotificationUrl(intent);
+        if (targetUrl != null && webView != null) {
+            webView.loadUrl(targetUrl);
+        }
+    }
+
+    private String resolveNotificationUrl(Intent intent) {
+        if (intent == null) return null;
+        String extra = intent.getStringExtra("extra_url");
+        if (extra == null || extra.trim().isEmpty()) return null;
+        if (extra.startsWith("http://") || extra.startsWith("https://")) return extra;
+        String clean = extra.startsWith("/") ? extra.substring(1) : extra;
+        return "https://higroces.amorelotofficial.workers.dev/" + clean + (clean.contains("?") ? "&native=android" : "?native=android");
+    }
+
+    private void scheduleOfferSyncWorker() {
+        Constraints constraints = new Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build();
+        PeriodicWorkRequest workRequest = new PeriodicWorkRequest.Builder(OfferSyncWorker.class, 15, TimeUnit.MINUTES)
+            .setConstraints(constraints)
+            .build();
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+            "amorelot_offer_sync",
+            ExistingPeriodicWorkPolicy.KEEP,
+            workRequest
+        );
     }
 
     private void setupSwipeRefresh() {
@@ -160,6 +202,11 @@ public class MainActivity extends AppCompatActivity {
         }
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             permissions.add(Manifest.permission.CAMERA);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                permissions.add(Manifest.permission.POST_NOTIFICATIONS);
+            }
         }
 
         if (!permissions.isEmpty()) {

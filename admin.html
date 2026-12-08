@@ -962,6 +962,29 @@ input:checked + .toggle-slider:before {
           </select>
         </div>
       </div>
+
+      <!-- Offer & Promo Push Broadcast Card -->
+      <div class="flag-card" style="grid-column: 1 / -1; display:block;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+          <div>
+            <div class="flag-title" style="font-size:1.05rem; color:var(--gold);">📣 Send Offer &amp; Promo Notification (APK Push + Edge Feed)</div>
+            <div class="flag-desc">Broadcast Zepto-style deal alerts to Android APK users via WorkManager Edge Feed &amp; FCM Push.</div>
+          </div>
+          <button type="button" id="btnSendOfferPush" onclick="sendOfferBroadcast()" style="background:var(--green); color:#051F16; border:none; padding:8px 16px; border-radius:8px; font-size:0.84rem; font-weight:800; cursor:pointer;">
+            🚀 Send Broadcast
+          </button>
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+          <input type="text" id="offerPushTitle" placeholder="Title (e.g. Fresh Chicken @ ₹199/kg! 🍗)" style="padding:9px 12px; background:#0E1412; border:1px solid var(--card-border); color:white; border-radius:6px; font-size:0.86rem; outline:none;" />
+          <input type="text" id="offerPushBody" placeholder="Message (e.g. Delivered in 15 mins — Order now!)" style="padding:9px 12px; background:#0E1412; border:1px solid var(--card-border); color:white; border-radius:6px; font-size:0.86rem; outline:none;" />
+          <select id="offerPushUrl" style="padding:9px 12px; background:#0E1412; border:1px solid var(--card-border); color:var(--gold); border-radius:6px; font-size:0.86rem; font-weight:700; outline:none;">
+            <option value="index.html">🛒 Open Main Store</option>
+            <option value="custom.html">🔪 Open Butcher Mode</option>
+            <option value="vending.html">🎰 Open Snack Vending</option>
+          </select>
+        </div>
+        <div id="offerPushStatus" style="font-size:0.78rem; color:var(--green); margin-top:8px; display:none;"></div>
+      </div>
     </div>
   </div>
 
@@ -3556,6 +3579,37 @@ async function saveFeatureFlags() {
     console.error(e);
     alert("Connection error: " + e.message);
     if (btn) btn.textContent = 'Save All Settings 💾';
+  }
+}
+
+async function sendOfferBroadcast() {
+  const title = (document.getElementById('offerPushTitle')?.value || '').trim();
+  const body  = (document.getElementById('offerPushBody')?.value || '').trim();
+  const url   = document.getElementById('offerPushUrl')?.value || 'index.html';
+  const statusEl = document.getElementById('offerPushStatus');
+  const btn = document.getElementById('btnSendOfferPush');
+  if (!title || !body) {
+    alert('Please enter both a Title and Message for the offer notification.');
+    return;
+  }
+  if (btn) btn.textContent = 'Sending... ⏳';
+  try {
+    const res = await fetch('/api/admin/notifications/broadcast', {
+      method: 'POST',
+      headers: getAdminHeaders(),
+      body: JSON.stringify({ title, body, url })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    if (statusEl) {
+      statusEl.style.display = 'block';
+      statusEl.textContent = `✅ Offer live on Edge Feed! (ID: ${data.offer.id}${data.fcm_sent ? ' • FCM Pushed: ' + data.fcm_sent : ''})`;
+    }
+    if (btn) btn.textContent = 'Sent! ✅';
+    setTimeout(() => { if (btn) btn.textContent = '🚀 Send Broadcast'; }, 2000);
+  } catch (e) {
+    alert('Failed to send broadcast: ' + e.message);
+    if (btn) btn.textContent = '🚀 Send Broadcast';
   }
 }
 
