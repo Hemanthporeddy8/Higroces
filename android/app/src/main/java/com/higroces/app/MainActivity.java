@@ -36,7 +36,7 @@ import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final String APP_URL = "https://higroces.amorelotofficial.workers.dev/?native=android";
+    private static final String APP_URL = "https://higroces.amorelotofficial.workers.dev/?native=android&v=" + BuildConfig.VERSION_CODE;
     private static final int PERMISSIONS_REQUEST_CODE = 1001;
     private static final int FILE_CHOOSER_REQUEST_CODE = 1002;
 
@@ -124,7 +124,7 @@ public class MainActivity extends AppCompatActivity {
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
-        settings.setUserAgentString(settings.getUserAgentString() + " AmorelotAndroid/1.0 NativeApp");
+        settings.setUserAgentString(settings.getUserAgentString() + " AmorelotAndroid/" + BuildConfig.VERSION_NAME + " (v" + BuildConfig.VERSION_CODE + ") NativeApp");
 
         // Ensure cookies are enabled and synchronized
         CookieManager cookieManager = CookieManager.getInstance();

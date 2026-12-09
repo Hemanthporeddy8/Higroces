@@ -42,39 +42,31 @@ jobs:
       - name: Rename APK for Distribution
         run: |
           mkdir -p release-output
-          cp android/app/build/outputs/apk/debug/app-debug.apk release-output/Amorelot-v1.0.apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk release-output/Amorelot-v1.0.1.apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk release-output/HiGroces-v1.0.apk
-          echo "APK generated successfully at release-output/Amorelot-v1.0.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk release-output/Amorelot.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk release-output/Amorelot-v1.0.2.apk
+          echo "APK generated successfully at release-output/Amorelot.apk"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Amorelot-Full-App-APK
-          path: release-output/Amorelot-v1.0.apk
+          path: release-output/Amorelot.apk
           retention-days: 30
 
       - name: Publish Direct Public Release
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v1.0.1
-          name: "Amorelot Android App v1.0.1"
+          tag_name: v1.0.2
+          name: "Amorelot Android App v1.0.2"
+          make_latest: true
           body: |
-            ## 🚀 Amorelot Native Android App v1.0.1
-            
+            ## 🚀 Amorelot Native Android App v1.0.2
+
             ### ✨ What's New:
-            * 📲 **Hidden In-App Install Prompt:** Resolved install app button appearing inside the installed Android app.
-            * 🥩 **New Butcher UI & Instant Digital Scale:** Smooth mobile-responsive cut selection, 1-tap weights (500g, 750g, 1kg, 1.5kg, 2kg) and steppers without annoying scale lag.
-            * 🔐 **Secure Sign-In Enforced:** Account login required before confirming orders.
-            * 📍 **Persistent Delivery Location:** Saved addresses and GPS coordinates are remembered permanently.
-            * 🧹 **Cleaned Customer Drawer:** Removed internal admin link and WhatsApp button.
-            
-            ### 📲 How to Install:
-            1. Tap **`Amorelot-v1.0.apk`** below to download directly to your phone.
-            2. Open the downloaded file and tap **Install** (enable "Install unknown apps" if prompted).
-            3. Open **Amorelot** from your home screen!
+            * 🔔 **Offer & Promo Push Notifications:** WorkManager + Edge-cached Feed + NotificationCompat alerts.
+            * 🔄 **In-App Update Detection:** Automatically notifies when a newer APK version is released.
+            * 🎰 **2D Snack & Care Vending + Adult/Kids Modes.**
           files: |
-            release-output/Amorelot-v1.0.apk
-            release-output/Amorelot-v1.0.1.apk
-            release-output/HiGroces-v1.0.apk
+            release-output/Amorelot.apk
+            release-output/Amorelot-v1.0.2.apk

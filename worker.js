@@ -1445,7 +1445,10 @@ export default {
             dark_store_name: "Amorelot Central Hub",
             dark_store_lat: "17.9870",
             dark_store_lng: "79.5359",
-            smart_recommendation_mode: "auto"
+            smart_recommendation_mode: "auto",
+            latest_apk_version: 3,
+            latest_apk_name: "1.0.2",
+            apk_download_url: "https://github.com/Hemanthporeddy8/Higroces/releases/latest/download/Amorelot.apk"
           };
           (rows.results || []).forEach(r => {
             if (r.key === 'feature_fresh_tmrw') settings.feature_fresh_tmrw = r.value === '1';

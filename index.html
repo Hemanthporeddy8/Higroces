@@ -2559,8 +2559,8 @@ html.is-native-app #drawerInstallTile,
         <li><span class="check">✔</span> <strong>No browser tabs:</strong> Dedicated app shell, cannot accidentally close</li>
         <li><span class="check">✔</span> <strong>Full platform:</strong> Storefront, Butchery, Rider, Shop &amp; Admin</li>
       </ul>
-      <a href="https://github.com/Hemanthporeddy8/Higroces/releases/latest/download/Amorelot-v1.0.apk" 
-         download="Amorelot-v1.0.apk"
+      <a href="https://github.com/Hemanthporeddy8/Higroces/releases/latest/download/Amorelot.apk" 
+         download="Amorelot.apk"
          class="btn-install-choice-action apk"
          onclick="handleApkDownloadClick()">
         <span>⬇️</span> Download Android APK (5.2 MB)
@@ -3945,6 +3945,9 @@ function applyFeatureVisibility() {
   if (tabSubs) tabSubs.style.display = appSettings.feature_subscriptions ? 'inline-block' : 'none';
   if (btnVending) btnVending.style.display = appSettings.feature_vending_machine !== false ? 'inline-flex' : 'none';
 
+  // Check if installed Android APK has an update available
+  checkApkUpdate();
+
   // Online / Offline Store Status Banner
   const isOnline = appSettings.store_is_online !== false;
   if (offlineBanner) {
@@ -4829,9 +4832,45 @@ function closeInstallChoiceModal() {
   }
 }
 
+function getInstalledApkVersion() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('v')) return parseInt(params.get('v'), 10) || 1;
+    const m = (navigator.userAgent || '').match(/\(v(\d+)\)/);
+    if (m) return parseInt(m[1], 10) || 1;
+  } catch (_) {}
+  return 1;
+}
+
+function checkApkUpdate() {
+  if (!isRunningStandalone()) return;
+  const latestVer = Number(appSettings.latest_apk_version) || 0;
+  const currentVer = getInstalledApkVersion();
+  const btn = document.getElementById('btnInstallApp');
+  const drawerTile = document.getElementById('drawerInstallTile');
+  const apkUrl = appSettings.apk_download_url || 'https://github.com/Hemanthporeddy8/Higroces/releases/latest/download/Amorelot.apk';
+
+  if (latestVer > currentVer) {
+    if (btn) {
+      btn.innerHTML = `🔄 Update App (v${appSettings.latest_apk_name || latestVer})`;
+      btn.onclick = () => { window.open(apkUrl, '_blank'); };
+      btn.style.setProperty('display', 'inline-flex', 'important');
+      btn.style.background = '#FF5E2B';
+      btn.style.color = '#FFFFFF';
+    }
+    if (drawerTile) {
+      drawerTile.style.setProperty('display', 'flex', 'important');
+      drawerTile.onclick = () => { window.open(apkUrl, '_blank'); };
+    }
+  } else {
+    if (btn) btn.style.setProperty('display', 'none', 'important');
+    if (drawerTile) drawerTile.style.setProperty('display', 'none', 'important');
+  }
+}
+
 function handleApkDownloadClick() {
   if (typeof showToast === 'function') {
-    showToast('📥 Downloading Amorelot-v1.0.apk... Tap the downloaded file to install!', 'success');
+    showToast('📥 Downloading Amorelot.apk... Tap the downloaded file to install!', 'success');
   }
   setTimeout(() => {
     closeInstallChoiceModal();
