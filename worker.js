@@ -951,6 +951,32 @@ export default {
     }
 
     // 2. LOGIN
+    if (url.pathname === "/api/auth/delete-account" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const email = String(body.email || '').trim().toLowerCase();
+        const password = String(body.password || '');
+        if (!email || !password) {
+          return new Response(JSON.stringify({ error: "Email and password are required." }), { status: 400, headers: corsHeaders(request) });
+        }
+        const user = await env.DB.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
+        if (!user) {
+          return new Response(JSON.stringify({ error: "Invalid email or password." }), { status: 401, headers: corsHeaders(request) });
+        }
+        const { hash } = await hashCustomerPassword(password, user.salt, 20000);
+        const legacy = hash !== user.password_hash ? await hashCustomerPassword(password, user.salt, 50000) : null;
+        if (hash !== user.password_hash && (!legacy || legacy.hash !== user.password_hash)) {
+          return new Response(JSON.stringify({ error: "Invalid email or password." }), { status: 401, headers: corsHeaders(request) });
+        }
+        await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id).run();
+        await env.DB.prepare("DELETE FROM user_push_tokens WHERE user_id = ?").bind(user.id).run();
+        await env.DB.prepare("DELETE FROM users WHERE id = ?").bind(user.id).run();
+        return new Response(JSON.stringify({ success: true }), { headers: corsHeaders(request) });
+      } catch (err) {
+        return new Response(JSON.stringify({ error: err.message }), { status: 500, headers: corsHeaders(request) });
+      }
+    }
+
     if (url.pathname === "/api/auth/login" && request.method === "POST") {
       try {
         const body = await request.json();

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delete Account — Amorelot</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Outfit', sans-serif; background: #F4F6F5; color: #1C2220; margin: 0; padding: 24px 16px; }
+  .card { max-width: 480px; margin: 32px auto; background: #FFFFFF; border-radius: 16px; padding: 26px; border: 1px solid #DCE4E0; }
+  h1 { color: #0C513F; margin-top: 0; font-size: 1.4rem; }
+  input { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1.5px solid #CEDAD4; border-radius: 10px; font-family: inherit; font-size: 0.95rem; margin: 8px 0 14px; }
+  button { width: 100%; background: #DC2626; color: #FFFFFF; border: none; border-radius: 10px; padding: 12px; font-family: inherit; font-size: 0.95rem; font-weight: 800; cursor: pointer; }
+  .msg { margin-top: 12px; font-size: 0.86rem; font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>🗑️ Delete Amorelot Account</h1>
+    <p style="font-size:0.88rem; color:#5B6762; line-height:1.45;">
+      Enter your registered email and password to permanently delete your Amorelot account, active sessions, and personal profile data.
+    </p>
+    <label style="font-size:0.8rem; font-weight:700;">Registered Email</label>
+    <input type="email" id="delEmail" placeholder="you@example.com" required />
+    <label style="font-size:0.8rem; font-weight:700;">Password</label>
+    <input type="password" id="delPass" placeholder="••••••••" required />
+    <button type="button" onclick="submitAccountDeletion()">Permanently Delete My Account</button>
+    <div id="delMsg" class="msg"></div>
+    <p style="margin-top:16px; font-size:0.82rem;"><a href="/index.html" style="color:#0C513F;">← Back to Amorelot</a></p>
+  </div>
+
+<script>
+async function submitAccountDeletion() {
+  const email = document.getElementById('delEmail').value.trim();
+  const password = document.getElementById('delPass').value;
+  const msgEl = document.getElementById('delMsg');
+  if (!email || !password) {
+    msgEl.style.color = '#DC2626';
+    msgEl.textContent = 'Please enter both email and password.';
+    return;
+  }
+  if (!confirm('Are you sure? This permanently deletes your Amorelot account and cannot be undone.')) return;
+  msgEl.style.color = '#0C513F';
+  msgEl.textContent = 'Processing deletion...';
+  try {
+    const res = await fetch('/api/auth/delete-account', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Deletion failed');
+    msgEl.style.color = '#0C513F';
+    msgEl.textContent = '✅ Your account and personal data have been permanently deleted.';
+  } catch (e) {
+    msgEl.style.color = '#DC2626';
+    msgEl.textContent = '❌ ' + e.message;
+  }
+}
+</script>
+</body>
+</html>

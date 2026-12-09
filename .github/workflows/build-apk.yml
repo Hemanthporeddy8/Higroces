@@ -34,23 +34,31 @@ jobs:
       - name: Accept Android SDK Licenses
         run: yes | sdkmanager --licenses || true
 
-      - name: Build Android Debug APK
+      - name: Build Android Debug APK & Play Store AAB
         working-directory: android
         run: |
-          gradle assembleDebug --no-daemon --stacktrace
+          gradle assembleDebug bundleRelease --no-daemon --stacktrace
 
-      - name: Rename APK for Distribution
+      - name: Rename APK & AAB for Distribution
         run: |
           mkdir -p release-output
           cp android/app/build/outputs/apk/debug/app-debug.apk release-output/Amorelot.apk
           cp android/app/build/outputs/apk/debug/app-debug.apk release-output/Amorelot-v1.0.2.apk
-          echo "APK generated successfully at release-output/Amorelot.apk"
+          cp android/app/build/outputs/bundle/release/app-release.aab release-output/Amorelot-PlayStore.aab
+          echo "APK & Play Store AAB generated successfully"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Amorelot-Full-App-APK
           path: release-output/Amorelot.apk
+          retention-days: 30
+
+      - name: Upload Play Store AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Amorelot-PlayStore-AAB
+          path: release-output/Amorelot-PlayStore.aab
           retention-days: 30
 
       - name: Publish Direct Public Release
